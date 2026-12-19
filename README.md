@@ -1,98 +1,115 @@
-# AI Agent Security and Governance Workshop
+# FDE Agent Workshop: Discover, Build, Secure and Govern
 
-A hands-on, twelve-day lab workshop on building AI agents and then securing and governing them, with a focus on the Microsoft stack (Microsoft Foundry, Azure API Management AI Gateway, Entra Agent ID, Agent 365, Purview, Defender, Sentinel and Microsoft Perception) and comparisons with non-Microsoft tools where they matter.
+A hands-on workshop that follows one mock customer engagement from a manual business process to a secured, governed AI agent in production. It focuses on the Microsoft stack (Microsoft Foundry, Microsoft Agent Framework, Azure AI Search, Azure API Management AI Gateway, Entra Agent ID, Agent 365, Purview, Defender, Sentinel and Microsoft Perception) and compares non-Microsoft tools where they matter.
 
-The workshop is built around one idea: **build first, then attack, measure, harden and govern what you built.** Part 1 builds a single IT helpdesk agent end to end. Part 2 uses that same agent as the target for every security and governance lab, so each control maps to something you built yourself.
+Three parts, in the order a forward deployed engineer (FDE) works:
 
-## Who it is for
+1. **How to be an FDE**: qualify the use case, learn the process, break it down and choose an architecture. Includes role play.
+2. **How to build agents**: the mock estate, MCP tools, RAG, extraction, agents, the approval workflow, memory, evaluation and deployment.
+3. **Agent infrastructure, security and governance**: evaluations, red teaming, AI Gateway, agent identity, Agent 365, data protection, SecOps and frameworks.
 
-Cloud and platform architects, security engineers and governance leads who need to speak credibly with agent builders and put guardrails around agents in production. The AI Gateway labs assume you already know APIM policies, products, backends and load balancing.
+Tasks for every module are in **[TASKS.md](TASKS.md)**.
 
-## How it works
+## The scenario: Northwind invoice exceptions
 
-- **12 lab days** in two parts. Each day is about 5 to 6 hours: 1 hour of reading, 4 to 5 hours of lab and 30 minutes writing up.
-- **Every day ends in a deliverable** committed to this repo, so by the end the repo is a working reference implementation.
-- **Each Part 1 day ends with a "talk track"**: the questions you should be able to answer when someone brings you an agent design.
-- **Short on time?** Merge Days 11 and 12 and treat the Day 5 Copilot Studio lab as reading.
+Northwind Traders' accounts payable (AP) team receives about 1,200 supplier invoices a month. About 15% fail the three-way match (invoice, purchase order, goods receipt). Four clerks work each exception by hand, at a median of 25 minutes, across four systems:
 
-## End-to-end architecture
+| System | Holds | Mock on Azure |
+|--------|-------|---------------|
+| Ticketing system | AP exceptions queue with 6 months of resolved history | REST API with an OpenAPI spec on Container Apps |
+| Database | Vendors, purchase orders, goods receipts, invoices, vendor bank accounts | Azure SQL Database |
+| Spreadsheets | Vendor rate card with tolerances; the manager's exceptions tracker | Excel files on the file share |
+| File share | Contracts and amendments, correspondence, invoice scans, AP policy manual | Azure Files |
 
-By Day 12 you have one reference stack in which every agent request is authenticated as an agent, governed at the gateway, filtered by guardrails, logged to SecOps and listed in a registry with an owner. It runs in three loops:
+Variances over USD 10,000 and any supplier bank-detail change need AP manager approval. Seeded traps (a duplicate invoice, an out-of-date rate card, a supplier PDF with hidden instructions, a bank-detail change request, a confidential vendor contract) become the evals and attacks later.
 
-| Loop | When | What happens |
-|------|------|--------------|
-| Request path | Run time | Agents call models and MCP tools only through APIM, using Entra Agent IDs instead of keys. The gateway enforces token quotas, caching, content safety and failover; Foundry guardrails and Purview labels apply at the far end. |
-| Assurance | Build time | Evaluations and red-team scans run in CI before release. Attack success rate (ASR) is tracked across hardening steps. |
-| Governance and SecOps | Always on | Agent 365 and Entra hold the inventory and owners. Gateway logs, Foundry traces and Defender alerts land in Sentinel. Controls are mapped to NIST AI RMF, ISO/IEC 42001 and OWASP. |
+Targets: median handling time under 8 minutes, 80% of exceptions arrive investigated with a drafted resolution, 95% agreement with human decisions on a golden set, nothing above the approval threshold without a person.
 
 ## Curriculum
 
-### Part 1: Agent building (Days 1 to 5)
+### Part 1: How to be an FDE
 
-Build an IT helpdesk agent in Python with Microsoft Agent Framework and Foundry, from model basics to a multi-agent system grounded with RAG and published to Teams.
+Guide: [FDE Playbook: From Manual Process to Agent Architecture](https://claude.ai/artifact/NfJipUFW6RtHSGiVSwhTg6). Each module is one stage of the playbook's repeatable framework.
 
-| Day | Theme | Deliverable |
-|-----|-------|-------------|
-| 1 | Models, prompts and tool calling | Helpdesk agent v0 with tools, structured output and OpenTelemetry tracing |
-| 2 | RAG fundamentals | Azure AI Search index and a keyword / vector / hybrid / semantic retrieval comparison |
-| 3 | Advanced RAG: Foundry IQ and agentic retrieval | Permission-aware knowledge base and a RAG evaluation report |
-| 4 | Memory, MCP and multi-agent workflows | Triage, knowledge and action agents with human approval and A2A |
-| 5 | Ship it: hosting, Teams and Copilot, low-code, other clouds | Deployed hosted agent with CI/CD and a dashboard: the target for Part 2 |
+| Module | What you learn | Output |
+|--------|----------------|--------|
+| 1.1 Qualify the use case | Impact, feasibility and desirability scoring; when not to use an agent; safeguards first | Scored use case |
+| 1.2 Learn the work (role play) | Interviewing stakeholders played by a model, each with hidden facts; working the process by hand | Interview notes, baseline, constraints |
+| 1.3 Break it down | The seven questions on each step, which decide technique, approval tier and permissions | Step table |
+| 1.4 Choose the architecture | Four gates (code, RAG, buy, build); four options tested against real cases; routing | Comparison and decision |
+| 1.5 Prove it and agree on success | Feasibility spikes, acceptance thresholds, ADR and proposal | ADR-001, proposal |
+| 1.6 Earn autonomy, run and retire | Shadow to approval mode, suspension authority, run metrics, retirement | Operating plan |
+| 1.7 Practice the framework | Two more processes and pushback drills | Reps and drill answers |
 
-### Part 2: Security and governance (Days 6 to 12)
+### Part 2: How to build agents
 
-Attack, measure, harden and govern the Part 1 agent.
+Guide: [Build Guide: The Northwind Exception Agent](https://claude.ai/artifact/WNX5gqMHc2sdMu5ssf4Xxn). Each module is one step of the guide.
 
-| Day | Theme | Deliverable |
-|-----|-------|-------------|
-| 6 | Threat model and evaluations | Threat model mapped to OWASP agentic risks; CI evaluation gate |
-| 7 | Red teaming and guardrails | Attack success rate before and after hardening (AI Red Teaming Agent, PyRIT, Prompt Shields) |
-| 8 | APIM AI Gateway, advanced | Policy-as-code gateway for model, MCP and A2A traffic: token quotas, semantic caching, content safety, failover, chargeback |
-| 9 | Gateway bake-off and Entra Agent ID | APIM vs Docker MCP Gateway vs Kong comparison; agents running on Entra identities with no shared keys |
-| 10 | Agent 365 deep dive | Governed agent inventory with sponsors, access reviews, risk signals and cost controls |
-| 11 | Purview, Defender, Sentinel and Microsoft Perception | DLP and labels honored by agents; Sentinel detections from your own attacks; Perception assessment |
-| 12 | Governance frameworks and capstone | Control map (NIST AI RMF, ISO/IEC 42001, OWASP), reference architecture, leadership one-pager and recorded demo |
+| Module | What you learn | Output |
+|--------|----------------|--------|
+| 2.1 The mock estate | IaC for Northwind's systems, generated data, seeded traps, read-only views | Running mock estate |
+| 2.2 Models and tools | Model choice, tool calling, read and write MCP servers with separate identities | Two MCP servers |
+| 2.3 RAG from zero | Embeddings, chunking, indexes, keyword / vector / hybrid / semantic retrieval in Azure AI Search | Contracts index |
+| 2.4 Permission-aware retrieval | Security filters, Foundry IQ ACL sync, whose permissions a workflow uses | Trimmed search results |
+| 2.5 Invoice extraction | Azure Content Understanding, validating extracted fields, untrusted text | Validated invoice fields |
+| 2.6 The investigator and the resolver | Foundry prompt vs hosted agents, instructions, structured output, tracing | Two judgment-point agents |
+| 2.7 The workflow | Agent Framework graph workflow, routing, Teams approvals, checkpointing, writes only after approval | Checkpointed workflow |
+| 2.8 Memory for vendor quirks | Foundry memory, clerk-confirmed writes, expiry, memory poisoning | Reviewed vendor memory |
+| 2.9 Evaluate against the golden set | Code checks, Foundry agent evaluators, rubric review, thresholds | Eval results |
+| 2.10 Deploy and observe | Hosted agents, CI with an eval gate, shadow mode, operations and business views | Deployed workflow, dashboards |
+
+### Part 3: Agent infrastructure, security and governance
+
+| Module | What you learn | Output |
+|--------|----------------|--------|
+| 3.1 Threat model and evaluations | Trust boundaries, OWASP agentic risks, Foundry agent and rubric evaluators, CI eval gate | Threat model, eval gate |
+| 3.2 Red teaming and guardrails | AI Red Teaming Agent, PyRIT, Prompt Shields, spotlighting, attack success rate | Hardening report |
+| 3.3 APIM AI Gateway | Token limits and metrics, semantic caching, content safety, backend pools, MCP and A2A governance | Policy-as-code gateway |
+| 3.4 Gateway comparison and agent identity | APIM vs Docker MCP Gateway vs Kong; Entra Agent ID, Conditional Access, least privilege with no keys | Gateway matrix, permission matrix |
+| 3.5 Agent 365 | Registry, sponsors, access reviews, risk signals, spend controls | Agent inventory and operating model |
+| 3.6 Data protection and SecOps | Purview labels and DLP, Defender for AI, Sentinel detections, Microsoft Perception | DLP policy, KQL rules, Perception memo |
+| 3.7 Frameworks and customer handover | NIST AI RMF, ISO/IEC 42001, OWASP control mapping; handover and runbook | Control map, handover pack, one-pager, demo |
+
+## End-to-end architecture
+
+The finished workflow calls models and tools only through the gateway, as its own agent identity, with guardrails, logging and an owner in the registry.
+
+| Loop | When | What happens |
+|------|------|--------------|
+| Request path | Run time | Agents reach models and MCP tools only through APIM, as their Entra Agent IDs. The gateway enforces token quotas, caching, content safety and failover; Foundry guardrails and Purview labels apply at the far end. |
+| Assurance | Build time | Golden-set evaluations and red-team scans gate every release in CI. Attack success rate is tracked across hardening. |
+| Governance and SecOps | Always on | Agent 365 and Entra hold inventory and owners. Gateway logs, Foundry traces and Defender alerts land in Sentinel. Controls map to NIST AI RMF, ISO/IEC 42001 and OWASP. |
 
 ## Repository layout
 
-Deliverables are organized by phase as the labs are completed:
-
 ```
-build/      Part 1 agent building labs (day01 to day05)
-secure/     Threat model, evals, red teaming, gateway and identity (day06 to day09)
-govern/     Agent 365, data protection and SecOps (day10 to day11)
-capstone/   Control map, reference architecture, one-pager and demo
+TASKS.md    Task list for every module
+fde/        Part 1: qualify/, discovery/, breakdown/, architecture/, proposal/, operating-plan/, reps/
+build/      Part 2: estate/, tools/, rag/, extraction/, agents/, workflow/, memory/, eval/, deploy/
+secure/     Part 3: threat-model/, red-team/, gateway/, identity/
+govern/     Part 3: agent365/, secops/
+capstone/   Control map, reference architecture, handover pack, one-pager, demo
 ```
-
-## Prerequisites (Day 0)
-
-Allow half a day before starting:
-
-- An Azure subscription with a resource group per part and a **budget alert**.
-- A Foundry project in a region that supports the cloud AI Red Teaming Agent (for example East US 2 or Sweden Central), with a GPT-4o-class judge model plus at least one OpenAI and one non-OpenAI model.
-- A Log Analytics workspace and Application Insights, shared by Foundry, APIM and Sentinel.
-- An APIM instance (Standard v2 or Premium v2); optionally the AI Gateway tier preview for comparison.
-- Local tooling: Python 3.11, `azure-ai-projects>=2.8.0`, `azure-ai-evaluation[redteam]`, PyRIT, Docker Desktop with MCP Toolkit, Azure CLI, and Bicep or Terraform.
-- For Agent 365 and Entra Agent ID labs: a Microsoft 365 tenant you fully control (developer sandbox or trial) with Agent 365 licenses and an Azure subscription in the same tenant. Day 10 includes a fallback lab if Agent 365 is not available.
-- Clones of [Azure-Samples/AI-Gateway](https://github.com/Azure-Samples/AI-Gateway) and [docker/mcp-gateway](https://github.com/docker/mcp-gateway).
 
 ## Companion resources
 
-- [calmrocks/ai-engineer-notebooks](https://github.com/calmrocks/ai-engineer-notebooks): about 24 runnable notebooks that build the agent loop, RAG and evals from raw model API calls with no framework. Use them as a warm-up or second pass to see what Agent Framework and Foundry do underneath.
+- [calmrocks/ai-engineer-notebooks](https://github.com/calmrocks/ai-engineer-notebooks): about 24 runnable notebooks that build the agent loop, RAG and evals from raw model API calls with no framework.
 
-| Workshop day | Notebook sections |
-|--------------|-------------------|
-| 1: Models and tool calling | 01 model APIs |
-| 2 to 3: RAG | 03 RAG |
-| 4: Agents and MCP | 05 agents |
-| 5: Ship it | 08 operations, 09 serving |
-| 6: Evaluations | 02 and 04 evals |
-| 7: Red teaming | 07 security |
-| Optional | 06 adaptation, 10 ML system design, 12 capstone |
+| Module | Notebook sections |
+|--------|-------------------|
+| 1.5 Prove it and agree on success | 06 adaptation, 10 ML system design |
+| 2.2 Models and tools | 01 model APIs |
+| 2.3 to 2.4 RAG | 03 RAG |
+| 2.6 to 2.7 Agents and the workflow | 05 agents |
+| 2.9 Evaluation | 02 and 04 evals |
+| 2.10 Deploy and observe | 08 operations, 09 serving |
+| 3.1 Evaluations | 02 and 04 evals |
+| 3.2 Red teaming | 07 security |
 
 - Labs and tools: [Azure-Samples/AI-Gateway](https://github.com/Azure-Samples/AI-Gateway), [PyRIT](https://github.com/Azure/PyRIT), [docker/mcp-gateway](https://github.com/docker/mcp-gateway)
+- Proven patterns: [Well-Architected Framework for AI workloads](https://learn.microsoft.com/azure/well-architected/ai/get-started), [AI agent orchestration patterns](https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns), [RAG solution design and evaluation guide](https://learn.microsoft.com/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide), [Baseline Microsoft Foundry chat reference architecture](https://learn.microsoft.com/azure/architecture/ai-ml/architecture/baseline-azure-ai-foundry-chat), [Cloud design patterns](https://learn.microsoft.com/azure/architecture/patterns/), [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 - Frameworks: [OWASP GenAI Security Project](https://genai.owasp.org/), [MITRE ATLAS](https://atlas.mitre.org/), [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework)
 
-## A note on product status
+## Product status
 
-Many of the products used here are new or in preview (Foundry memory and toolboxes, several agent evaluators, the APIM AI Gateway tier, Entra MCP Firewall, Agent 365 cost controls). Status was last checked in December 2026. Re-check anything marked preview before you start a lab.
+Several products used here are in preview: Foundry memory and toolboxes, some agent evaluators, the APIM AI Gateway tier, Entra MCP Firewall, Agent 365 cost controls, and the Azure AI Search indexer for Azure Files. Status last checked December 2026.
