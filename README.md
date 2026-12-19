@@ -32,8 +32,8 @@ Targets: median handling time under 8 minutes, 80% of exceptions arrive investig
 | Module | What you learn | Output |
 |--------|----------------|--------|
 | 1.1 Discovery (role play) | Interviewing stakeholders played by a model, each with hidden facts; working the process by hand | Process map, baseline, constraints, data and access inventory |
-| 1.2 Reasoning: from process to agent | Seven questions per step that decide technique, approval tier and permissions; reasoning reps on two more processes; pushback drills | Step table, options matrix, drill answers |
-| 1.3 Architecture decision | Feasibility spikes, golden set, metrics, ADR, proposal | ADR-001, eval plan, proposal |
+| 1.2 Reasoning: from process to agent | Seven questions per step that decide technique, approval tier and permissions; a worked walk-through of three architectures; reasoning reps on two more processes; pushback drills | Step table, options matrix, drill answers |
+| 1.3 From decision to proposal | Feasibility spikes, golden set, metrics, ADR, proposal | ADR-001, eval plan, proposal |
 
 ### Part 2: How to build agents
 
@@ -85,7 +85,7 @@ capstone/   Control map, reference architecture, handover pack, one-pager, demo
 
 | Module | Notebook sections |
 |--------|-------------------|
-| 1.3 Architecture decision | 06 adaptation, 10 ML system design |
+| 1.3 From decision to proposal | 06 adaptation, 10 ML system design |
 | 2.1 Models and tools | 01 model APIs |
 | 2.2 to 2.3 RAG | 03 RAG |
 | 2.4 MCP and workflows | 05 agents |
@@ -94,6 +94,7 @@ capstone/   Control map, reference architecture, handover pack, one-pager, demo
 | 3.2 Red teaming | 07 security |
 
 - Labs and tools: [Azure-Samples/AI-Gateway](https://github.com/Azure-Samples/AI-Gateway), [PyRIT](https://github.com/Azure/PyRIT), [docker/mcp-gateway](https://github.com/docker/mcp-gateway)
+- Proven patterns: [Well-Architected Framework for AI workloads](https://learn.microsoft.com/azure/well-architected/ai/get-started), [AI agent orchestration patterns](https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns), [RAG solution design and evaluation guide](https://learn.microsoft.com/azure/architecture/ai-ml/guide/rag/rag-solution-design-and-evaluation-guide), [Baseline Microsoft Foundry chat reference architecture](https://learn.microsoft.com/azure/architecture/ai-ml/architecture/baseline-azure-ai-foundry-chat), [Cloud design patterns](https://learn.microsoft.com/azure/architecture/patterns/), [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 - Frameworks: [OWASP GenAI Security Project](https://genai.owasp.org/), [MITRE ATLAS](https://atlas.mitre.org/), [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework)
 
 ## Product status

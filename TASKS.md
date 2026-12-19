@@ -54,7 +54,7 @@ Apply the seven questions to every step until the technique, approval tier and p
 - [ ] For each rep, ask the model to attack your design as a skeptical architect. Write down what changed.
 - [ ] Answer the pushback drills in writing: approving under USD 10,000, access to the whole file share, evals when clerks review everything, text-to-SQL versus fixed queries, Copilot Studio instead.
 
-### 1.3 Architecture decision
+### 1.3 From decision to proposal
 
 Prove the LLM steps work, define success, and write the proposal. Output: `fde/architecture/`
 
@@ -105,7 +105,7 @@ Several sources, query planning and permission-aware answers. Output: `build/adv
 - [ ] Record the same question answered as a clerk and as a manager.
 - [ ] Run groundedness, relevance and retrieval evaluators on the 25 questions, and the investigator on 20 golden-set exceptions.
 
-### 2.4 MCP, memory and workflows
+### 2.4 MCP, memory and the workflow
 
 The investigator becomes the full workflow with approvals, shared tools and reviewed memory. Output: `build/workflow/`
 
