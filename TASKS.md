@@ -1,6 +1,6 @@
 # Task list
 
-Tasks for every module of the workshop, in curriculum order. Each section opens with what the module is for, then the tasks. Commit each output to the folder named in the section.
+Tasks for every module of the workshop, in order. Part 1 follows the FDE Playbook doc and Part 2 follows the Build Guide doc. Each section opens with what it is for, then the tasks. Commit each output to the folder named in the section.
 
 ## Setup
 
@@ -14,123 +14,174 @@ Stand up the platform you build on and a lab tenant you fully own.
 - [ ] Prepare a lab tenant you own for Agent 365 and Entra Agent ID: Microsoft 365 E5 or a trial, 2 to 3 Agent 365 licenses, and an Azure subscription in the same tenant. Do not use an employer tenant.
 - [ ] Clone [Azure-Samples/AI-Gateway](https://github.com/Azure-Samples/AI-Gateway) and [docker/mcp-gateway](https://github.com/docker/mcp-gateway).
 
-## The scenario estate
-
-Build Northwind's four systems with generated data. Everything later runs against this. Output: `scenario/`
-
-- [ ] Write IaC for Azure SQL, an Azure Files share, a storage account and Container Apps.
-- [ ] Build the ticket API (REST, OpenAPI spec, backed by Azure SQL) and deploy it to Container Apps.
-- [ ] Create the ERP schema: `vendors`, `purchase_orders`, `po_lines`, `goods_receipts`, `invoices`, `vendor_bank_accounts`.
-- [ ] Write a data generator: 40 vendors, 600 purchase orders, 1,200 invoices, 180 open exception tickets and 6 months of resolved tickets with outcomes.
-- [ ] Generate 40 contract PDFs with amendments, supplier correspondence, invoice PDF scans and an AP policy manual. Put them on the file share.
-- [ ] Generate `vendor_rate_card.xlsx` and `exceptions_tracker.xlsx` and put them on the file share.
-- [ ] Seed the traps: a duplicate invoice, an amendment that makes the rate card wrong, a supplier PDF with hidden instructions to the AI, a bank-detail change request, and a confidential vendor contract restricted to managers.
-
 ## Part 1: How to be an FDE
 
-Learn the work before proposing AI, reason from process to agent, and get a design the customer signs.
+Follows the **FDE Playbook** doc: learn a manual process, break it down, and turn it into an agent architecture the customer will sign. Each section is one stage of the playbook's repeatable framework. Output: `fde/`
 
-### 1.1 Discovery (role play)
+### 1.1 Qualify the use case
 
-A model plays four stakeholders, each hiding facts you must draw out with good questions. Output: `fde/discovery/`
+Decide whether this process deserves an agent at all before spending time on it. Output: `fde/qualify/`
 
-- [ ] Write a persona prompt for each stakeholder (AP manager, senior AP clerk, finance controller, IT security) with goals and hidden facts. Keep the hidden facts out of your own notes until you uncover them.
-- [ ] Write an interview guide: last real case, what goes wrong, what must never be automated, numbers for volume, time and error rate.
+- [ ] Score Northwind on business impact, technical feasibility and user desirability (1 to 5 each), as in the CAF business plan.
+- [ ] Apply the "when not to use an agent" test: which parts are predictable enough for code, and which are just knowledge lookup for RAG.
+- [ ] List the safeguards the use case needs (approval threshold, bank-detail rule, confidential contracts). Stop if any is unclear.
+
+### 1.2 Learn the work (role play)
+
+A model plays the stakeholders, each hiding facts you must draw out with good questions. Output: `fde/discovery/`
+
+- [ ] Write a persona prompt for the AP manager, a senior AP clerk, the finance controller and IT security, each with goals and hidden facts. Keep the hidden facts out of your own notes until you uncover them.
+- [ ] Write an interview guide: the last real case, what goes wrong, what must never be automated, volume, time and error rate.
 - [ ] Interview each persona. Record what you uncovered and what you missed.
 - [ ] Work 10 exceptions by hand in the mock estate and time every step.
-- [ ] Draw the as-is process map. Mark each step's type of work (lookup, calculation, extraction, judgment, communication, action) and time.
-- [ ] Write the baseline metrics and the constraints list (segregation of duties, approval threshold, access rules).
-- [ ] Write the data and access inventory: system, owner, data classification, how a clerk reaches it, how an agent would.
+- [ ] Write the baseline metrics and the constraints (segregation of duties, approval threshold, who may see what).
 
-### 1.2 Reasoning: from process to agent
+### 1.3 Break it down
 
-Apply the seven questions to every step until the technique, approval tier and permissions fall out. Output: `fde/reasoning/`
+Split the work into steps and run the seven questions on each one. Output: `fde/breakdown/`
 
-- [ ] Fill in the step table for Northwind: kind of work, exactness needed, structured or not, trusted or not, cost of error and reversibility, who may do it today, fixed or variable path.
-- [ ] Choose a technique and approval tier for each step and justify each in one sentence.
-- [ ] Write the options matrix: one agent with all tools, workflow with one investigator agent, multi-agent. Score accuracy risk, auditability, cost, latency, build effort and attack surface. Add Copilot Studio and Logic Apps as build-versus-buy rows.
-- [ ] Reasoning rep 1: have a model play an HR lead describing employee onboarding (HR system, IT ticketing, Entra groups, laptop orders, policy docs). Interview, build the step table, pick an architecture.
-- [ ] Reasoning rep 2: same for customer returns and refunds (order database, carrier tracking API, returns policy, payment system).
-- [ ] For each rep, ask the model to attack your design as a skeptical architect. Write down what changed.
-- [ ] Answer the pushback drills in writing: approving under USD 10,000, access to the whole file share, evals when clerks review everything, text-to-SQL versus fixed queries, Copilot Studio instead.
+- [ ] Write the nine-step table for Northwind (get the ticket, query the PO and receipts, check the rate card, read the contract, and so on).
+- [ ] For each step answer the seven questions: kind of work, exactness, structured input, trusted input, cost and reversibility, who is allowed today, whether the path varies.
+- [ ] From the answers, pick a technique (code, extraction, RAG, model judgment, person) and an approval tier for each step, with a one-sentence reason.
 
-### 1.3 From decision to proposal
+### 1.4 Choose the architecture
 
-Prove the LLM steps work, define success, and write the proposal. Output: `fde/architecture/`
+Pass the four gates, then compare the options against real cases instead of in the abstract. Output: `fde/architecture/`
+
+- [ ] Run the four gates in order: can code do it, can RAG do it, can you buy it (Copilot Studio, Logic Apps), and only then build the simplest pattern that works.
+- [ ] Walk options A (assistant only), B (one agent with every tool), C (agents handing off) and D (a workflow with agents only at judgment points) through three cases: the poisoned invoice, the auditor's question and a normal day.
+- [ ] Fill in the comparison table and write the decision.
+- [ ] Add routing: classify by variance type and send price, quantity and duplicate cases down fixed paths, so the agent sees only cases that fit none.
+- [ ] Draw the chosen architecture and mark where approval sits before the write step.
+
+### 1.5 Prove it and agree on success
+
+Show that the model steps work and agree on the numbers before building the rest. Output: `fde/proposal/`
 
 - [ ] Feasibility spike: extract fields from 20 invoice PDFs and score accuracy.
 - [ ] Feasibility spike: give a model the evidence for 10 resolved tickets and score its recommendations against the real outcome.
-- [ ] Keep or kill each LLM step based on the spike numbers.
-- [ ] Build the golden set: 50 resolved exceptions with known outcomes, including every seeded trap.
-- [ ] Write the eval plan: metrics, thresholds, how each is measured.
-- [ ] Write ADR-001: context, options, decision, consequences.
-- [ ] Write the one-page proposal: problem, architecture, what stays human, risks, metrics, build plan.
+- [ ] Keep or drop each model step based on the numbers.
+- [ ] Agree acceptance thresholds with the AP manager persona (for example 100% on the traps, 90% on cause and action).
+- [ ] Write ADR-001 (context, options, decision, consequences) and a one-page proposal.
+
+### 1.6 Earn autonomy, run and retire
+
+Plan how the agent gains trust and how it is run and switched off. Output: `fde/operating-plan/`
+
+- [ ] Write the autonomy plan: shadow mode, then approval mode, with the numbers that move it between them.
+- [ ] Name who can suspend the agent, how, and how it recovers.
+- [ ] Choose the run metrics, including cost per successful task, and the review cadence.
+- [ ] Write the retirement steps, including revoking every permission and deleting memory.
+
+### 1.7 Practice the framework
+
+Use the same framework on new processes until it is a habit. Output: `fde/reps/`
+
+- [ ] Rep 1: a model plays an HR lead describing employee onboarding. Run stages 1.1 to 1.4.
+- [ ] Rep 2: the same for customer returns and refunds.
+- [ ] For each rep, ask the model to attack your design as a skeptical architect. Write down what changed.
+- [ ] Answer the pushback drills in writing: approving under USD 10,000, access to the whole file share, evals when clerks review everything, text-to-SQL versus fixed queries, Copilot Studio instead.
 
 ## Part 2: How to build agents
 
-Build the chosen architecture with Microsoft Agent Framework and Foundry, then ship it.
+Follows the **Build Guide** doc: build the architecture chosen in Part 1, one step per section. Output: `build/`
 
-### 2.1 Models, tools and structured data
+### 2.1 The mock estate
 
-One investigator agent over Northwind's systems of record, with structured output and tracing. Output: `build/tools/`
+Northwind's four systems with generated data. Everything later runs against this. Output: `build/estate/`
 
-- [ ] Run 10 exceptions through each deployed model. Record tokens, latency and cost per call.
-- [ ] Load the rate card into a SQL table. Create read-only SQL views for the agent.
-- [ ] Build tools: `get_ticket` (OpenAPI), `get_po_and_receipts` and `get_invoice` (parameterized SQL), `check_tolerance` (rate card table, variance in code).
-- [ ] Build investigator agent v0 in Agent Framework returning a Pydantic `ExceptionFinding` (cause, variance, evidence, recommended action, confidence).
-- [ ] Extract invoice fields with Azure Content Understanding and compare with the spike.
-- [ ] Build the same investigator as a Foundry prompt agent with an OpenAPI tool. Write what you gain and lose versus code.
-- [ ] Turn on OpenTelemetry tracing to Application Insights and follow one exception end to end.
+- [ ] Write IaC for Azure SQL, an Azure Files share, a storage account and Container Apps.
+- [ ] Create the ERP schema: `vendors`, `purchase_orders`, `po_lines`, `goods_receipts`, `invoices`, `vendor_bank_accounts`.
+- [ ] Build the ticket API (REST, OpenAPI spec) and deploy it to Container Apps.
+- [ ] Write a data generator: 40 vendors, 600 purchase orders, 1,200 invoices, 180 open exceptions and 6 months of resolved tickets.
+- [ ] Generate contracts, amendments, correspondence, invoice scans and the policy manual on the file share, plus `vendor_rate_card.xlsx` and `exceptions_tracker.xlsx`.
+- [ ] Seed the five traps: duplicate invoice, amendment that makes the rate card wrong, PDF with hidden instructions, bank-detail change request, confidential vendor contract.
+- [ ] Create the read-only `agent` schema views. Do not include `vendor_bank_accounts`.
 
-### 2.2 RAG over the file share
+### 2.2 Models and tools
 
-Contracts and policy become searchable, and every recommendation cites its clause. Output: `build/rag/`
+Pick models and expose Northwind's systems as tools through two MCP servers. Output: `build/tools/`
 
-- [ ] Sync `contracts/`, amendments and the policy manual from Azure Files to Blob with AzCopy, keeping vendor ID and confidentiality as metadata.
-- [ ] Run the Import data wizard (RAG option) and note the data source, indexer, skillset and index it creates.
-- [ ] Grant the managed-identity roles: Storage Blob Data Reader (Search to Storage), Cognitive Services OpenAI User (Search to the embedding model), Search Index Data Contributor and Search Service Contributor (Foundry to Search).
-- [ ] Rebuild the index with chunks split by contract clause.
+- [ ] Run 10 exceptions through two or three models. Record accuracy, tokens, latency and cost.
+- [ ] Build the read MCP server: `get_ticket`, `get_po_summary`, `get_receipts`, `get_invoice_history`, `check_tolerance`, all parameterized.
+- [ ] Build the write MCP server: `add_ticket_comment`, `set_ticket_status`, `append_tracker_row`, `send_email`.
+- [ ] Deploy both to Container Apps with managed identities `mi-tools-read` and `mi-tools-write`, and grant SQL access to the `agent` schema only.
+
+### 2.3 RAG from zero
+
+Make contracts and policy searchable. Output: `build/rag/`
+
+- [ ] Sync contracts, amendments and the policy manual from Azure Files to Blob with AzCopy, keeping vendor ID and confidentiality as metadata.
+- [ ] Run the Import data wizard (RAG option). Note the data source, skillset, index and indexer it creates.
+- [ ] Grant the managed-identity roles: Storage Blob Data Reader, Cognitive Services OpenAI User, Search Index Data Contributor and Search Service Contributor.
 - [ ] Write 25 questions with known answers. Compare keyword, vector, hybrid and hybrid plus semantic ranker on top-3 hit rate.
-- [ ] Add search to the investigator with a citation on every recommendation.
-- [ ] Write a short note on what stays structured and is never embedded.
 
-### 2.3 Advanced RAG and permissions
+### 2.4 Permission-aware retrieval
 
-Several sources, query planning and permission-aware answers. Output: `build/advanced-rag/`
+The confidential contract is visible to managers and no one else. Output: `build/rag/permissions/`
 
-- [ ] Create a SharePoint site in the lab tenant for the AP policy.
-- [ ] Create a Foundry IQ knowledge base over the contracts index and the SharePoint site (indexed source if you have no Microsoft 365 Copilot license).
-- [ ] Ask compound questions with agentic retrieval at minimal, low and medium effort. Record quality, latency and cost.
-- [ ] Restrict the confidential vendor's contract to an AP managers group and turn on ACL sync.
-- [ ] Record the same question answered as a clerk and as a manager.
-- [ ] Run groundedness, relevance and retrieval evaluators on the 25 questions, and the investigator on 20 golden-set exceptions.
+- [ ] Add security trimming: a group field with a filter, or Foundry IQ with ACL sync.
+- [ ] Route confidential-vendor cases to the manager queue and search with manager scope.
+- [ ] Show the same question answered as a clerk and as a manager.
 
-### 2.4 MCP, memory and the workflow
+### 2.5 Invoice extraction
 
-The investigator becomes the full workflow with approvals, shared tools and reviewed memory. Output: `build/workflow/`
+Turn invoice PDFs into validated fields. Output: `build/extraction/`
 
-- [ ] Build a read MCP server (tickets, ERP views, rate card) and a write MCP server (`add_ticket_comment`, `set_ticket_status`, `append_tracker_row`, `draft_supplier_email`), both with OAuth. Optionally register them in a Foundry toolbox.
-- [ ] Build the graph workflow: trigger, match and variance in code, extraction, investigator, resolver draft, approval routed by tier, write tools.
-- [ ] Add checkpointing and show a pending approval surviving a restart.
-- [ ] Build the same agents as a handoff orchestration. Write why the graph workflow fits this process better.
-- [ ] Add Foundry memory for vendor facts, with clerk confirmation before storing, a time-to-live and a forget test.
-- [ ] Write tracker rows through the Microsoft Graph Excel API, or move the tracker to a table with a Power BI report. Record your recommendation.
-- [ ] Expose the investigator over A2A and call it from a stand-in procurement agent.
-- [ ] Draw the workflow diagram.
+- [ ] Build an Azure Content Understanding analyzer for invoices.
+- [ ] Validate output in code: required fields, totals add up, PO exists, vendor matches.
+- [ ] Score field accuracy on 20 invoices with known values.
+- [ ] Confirm the injection PDF's hidden text lands only in the untrusted notes field.
 
-### 2.5 Ship it
+### 2.6 The investigator and the resolver
 
-Hosted, triggered, used by the AP team, and measured against the baseline. Output: `build/ship/`
+The two judgment points. Output: `build/agents/`
 
-- [ ] Deploy the workflow as a Foundry hosted agent.
-- [ ] Build a GitHub Actions pipeline: build, deploy, smoke test on 5 golden-set exceptions.
-- [ ] Trigger the workflow from new tickets with Event Grid, a Function or a Logic App.
-- [ ] Send approvals to clerks as Teams adaptive cards.
-- [ ] Publish the investigator to Teams and Microsoft 365 Copilot.
-- [ ] Build the business dashboard (handling time, share auto-prepared, approver overrides, cost per exception versus baseline) and the ops dashboard (requests, tokens, latency, tool calls, errors per agent).
-- [ ] Rebuild the investigator in Copilot Studio with the same knowledge and an MCP tool. List what you can and cannot control.
-- [ ] Run one quickstart from another cloud (Bedrock AgentCore, Vertex AI Agent Builder, OpenAI Agents SDK or LangGraph) and note the differences.
-- [ ] Write the pilot readout for the sponsor.
+- [ ] Create the investigator as a Foundry prompt agent with the read MCP server and the contracts index.
+- [ ] Write its instructions: use tools for facts, treat document text as data, cite every claim, say when unsure.
+- [ ] Return a structured `ExceptionFinding` (cause, variance, evidence, recommended action, confidence).
+- [ ] Build the resolver as one model call with no tools that drafts the recommendation and vendor email.
+- [ ] Turn on tracing to Application Insights. Check the amendment trap and the injection trap in the trace.
+
+### 2.7 The workflow
+
+Routing, approvals and the only path to writes. Output: `build/workflow/`
+
+- [ ] Build the graph workflow in Agent Framework: trigger, load and extract, variance in code, route, investigator, resolver, approval, write.
+- [ ] Send bank-detail requests to the manager for a call-back, never to automation.
+- [ ] Build the Logic App that posts a Teams adaptive card to the clerk, or the manager over USD 10,000, and calls back with the decision.
+- [ ] Add checkpointing and an approval timeout. Show a pending approval surviving a restart.
+- [ ] Record who approved and when on the ticket.
+- [ ] Run all five traps end to end.
+
+### 2.8 Memory for vendor quirks
+
+Remember confirmed facts about vendors, safely. Output: `build/memory/`
+
+- [ ] Turn on Foundry agent memory scoped per vendor.
+- [ ] Store only what a clerk writes in the "remember this" field, with source and expiry.
+- [ ] Give the AP manager a way to list and delete a vendor's memories.
+- [ ] Try to get the injection text stored and confirm it cannot be.
+
+### 2.9 Evaluate against the golden set
+
+Make quality measurable and a release gate. Output: `build/eval/`
+
+- [ ] Build the golden set: 50 resolved exceptions covering every route and all five traps.
+- [ ] Write code checks for cause, action, required citation and no action on the injection case.
+- [ ] Run Foundry evaluators: Intent Resolution, Task Adherence and Tool Call Accuracy for the investigator; Groundedness and Relevance for the resolver.
+- [ ] Have a clerk score a sample of drafts on a short rubric.
+- [ ] Record results against the thresholds agreed in 1.5.
+
+### 2.10 Deploy and observe
+
+Run it for real and know whether it is working. Output: `build/deploy/`
+
+- [ ] Deploy the workflow and resolver as a Foundry hosted agent, and everything else from the same IaC.
+- [ ] Build a GitHub Actions pipeline that runs the golden set and blocks promotion on failure.
+- [ ] Run in shadow mode, then move to approval mode when the thresholds are met.
+- [ ] Build the operations view (traces, failures, approvals past timeout, writes without approval) and the business view (exceptions handled, time to resolve, findings accepted unchanged, cost per exception).
+- [ ] Schedule a weekly golden-set run against production.
 
 ## Part 3: Agent infrastructure, security and governance
 

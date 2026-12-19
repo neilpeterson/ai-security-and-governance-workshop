@@ -4,8 +4,8 @@ A hands-on workshop that follows one mock customer engagement from a manual busi
 
 Three parts, in the order a forward deployed engineer (FDE) works:
 
-1. **How to be an FDE**: learn the process, reason from process to agent, choose an architecture. Includes role play.
-2. **How to build agents**: tools, structured data, RAG, memory, MCP, workflows and hosting.
+1. **How to be an FDE**: qualify the use case, learn the process, break it down and choose an architecture. Includes role play.
+2. **How to build agents**: the mock estate, MCP tools, RAG, extraction, agents, the approval workflow, memory, evaluation and deployment.
 3. **Agent infrastructure, security and governance**: evaluations, red teaming, AI Gateway, agent identity, Agent 365, data protection, SecOps and frameworks.
 
 Tasks for every module are in **[TASKS.md](TASKS.md)**.
@@ -29,21 +29,34 @@ Targets: median handling time under 8 minutes, 80% of exceptions arrive investig
 
 ### Part 1: How to be an FDE
 
+Guide: [FDE Playbook: From Manual Process to Agent Architecture](https://claude.ai/artifact/NfJipUFW6RtHSGiVSwhTg6). Each module is one stage of the playbook's repeatable framework.
+
 | Module | What you learn | Output |
 |--------|----------------|--------|
-| 1.1 Discovery (role play) | Interviewing stakeholders played by a model, each with hidden facts; working the process by hand | Process map, baseline, constraints, data and access inventory |
-| 1.2 Reasoning: from process to agent | Seven questions per step that decide technique, approval tier and permissions; a worked walk-through of three architectures; reasoning reps on two more processes; pushback drills | Step table, options matrix, drill answers |
-| 1.3 From decision to proposal | Feasibility spikes, golden set, metrics, ADR, proposal | ADR-001, eval plan, proposal |
+| 1.1 Qualify the use case | Impact, feasibility and desirability scoring; when not to use an agent; safeguards first | Scored use case |
+| 1.2 Learn the work (role play) | Interviewing stakeholders played by a model, each with hidden facts; working the process by hand | Interview notes, baseline, constraints |
+| 1.3 Break it down | The seven questions on each step, which decide technique, approval tier and permissions | Step table |
+| 1.4 Choose the architecture | Four gates (code, RAG, buy, build); four options tested against real cases; routing | Comparison and decision |
+| 1.5 Prove it and agree on success | Feasibility spikes, acceptance thresholds, ADR and proposal | ADR-001, proposal |
+| 1.6 Earn autonomy, run and retire | Shadow to approval mode, suspension authority, run metrics, retirement | Operating plan |
+| 1.7 Practice the framework | Two more processes and pushback drills | Reps and drill answers |
 
 ### Part 2: How to build agents
 
+Guide: [Build Guide: The Northwind Exception Agent](https://claude.ai/artifact/WNX5gqMHc2sdMu5ssf4Xxn). Each module is one step of the guide.
+
 | Module | What you learn | Output |
 |--------|----------------|--------|
-| 2.1 Models, tools and structured data | Model choice, tool calling, structured output, parameterized SQL and OpenAPI tools, prompt vs hosted agents, tracing | Investigator agent v0 |
-| 2.2 RAG over the file share | Chunking, embeddings, keyword / vector / hybrid / semantic retrieval, Azure AI Search, managed-identity grants | Contracts index, cited recommendations |
-| 2.3 Advanced RAG and permissions | Foundry IQ, agentic retrieval, ACL sync and permission trimming, RAG evaluation | Permission-aware knowledge base |
-| 2.4 MCP, memory and workflows | Read and write MCP servers, graph workflows with approval tiers and checkpointing, Foundry memory, A2A | Checkpointed workflow with approvals |
-| 2.5 Ship it | Hosted agents, CI/CD, triggers, Teams approvals, dashboards, low-code and other clouds | Deployed workflow and pilot readout |
+| 2.1 The mock estate | IaC for Northwind's systems, generated data, seeded traps, read-only views | Running mock estate |
+| 2.2 Models and tools | Model choice, tool calling, read and write MCP servers with separate identities | Two MCP servers |
+| 2.3 RAG from zero | Embeddings, chunking, indexes, keyword / vector / hybrid / semantic retrieval in Azure AI Search | Contracts index |
+| 2.4 Permission-aware retrieval | Security filters, Foundry IQ ACL sync, whose permissions a workflow uses | Trimmed search results |
+| 2.5 Invoice extraction | Azure Content Understanding, validating extracted fields, untrusted text | Validated invoice fields |
+| 2.6 The investigator and the resolver | Foundry prompt vs hosted agents, instructions, structured output, tracing | Two judgment-point agents |
+| 2.7 The workflow | Agent Framework graph workflow, routing, Teams approvals, checkpointing, writes only after approval | Checkpointed workflow |
+| 2.8 Memory for vendor quirks | Foundry memory, clerk-confirmed writes, expiry, memory poisoning | Reviewed vendor memory |
+| 2.9 Evaluate against the golden set | Code checks, Foundry agent evaluators, rubric review, thresholds | Eval results |
+| 2.10 Deploy and observe | Hosted agents, CI with an eval gate, shadow mode, operations and business views | Deployed workflow, dashboards |
 
 ### Part 3: Agent infrastructure, security and governance
 
@@ -71,9 +84,8 @@ The finished workflow calls models and tools only through the gateway, as its ow
 
 ```
 TASKS.md    Task list for every module
-scenario/   Mock Northwind estate: IaC, ticket API, data generator
-fde/        Part 1: discovery/, reasoning/, architecture/
-build/      Part 2: tools/, rag/, advanced-rag/, workflow/, ship/
+fde/        Part 1: qualify/, discovery/, breakdown/, architecture/, proposal/, operating-plan/, reps/
+build/      Part 2: estate/, tools/, rag/, extraction/, agents/, workflow/, memory/, eval/, deploy/
 secure/     Part 3: threat-model/, red-team/, gateway/, identity/
 govern/     Part 3: agent365/, secops/
 capstone/   Control map, reference architecture, handover pack, one-pager, demo
@@ -85,11 +97,12 @@ capstone/   Control map, reference architecture, handover pack, one-pager, demo
 
 | Module | Notebook sections |
 |--------|-------------------|
-| 1.3 From decision to proposal | 06 adaptation, 10 ML system design |
-| 2.1 Models and tools | 01 model APIs |
-| 2.2 to 2.3 RAG | 03 RAG |
-| 2.4 MCP and workflows | 05 agents |
-| 2.5 Ship it | 08 operations, 09 serving |
+| 1.5 Prove it and agree on success | 06 adaptation, 10 ML system design |
+| 2.2 Models and tools | 01 model APIs |
+| 2.3 to 2.4 RAG | 03 RAG |
+| 2.6 to 2.7 Agents and the workflow | 05 agents |
+| 2.9 Evaluation | 02 and 04 evals |
+| 2.10 Deploy and observe | 08 operations, 09 serving |
 | 3.1 Evaluations | 02 and 04 evals |
 | 3.2 Red teaming | 07 security |
 
