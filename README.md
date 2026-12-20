@@ -58,7 +58,7 @@ Good to know:
 
 The [agenda](docs/0-agenda.md) shows the whole workshop and what is ready so far.
 
-1. [Learn the process](docs/1-learn-the-process.md)
+1. [Learn the process](docs/1-learn-the-process.md), then [walk through one exception](docs/1.1-walk-through-one-exception.md)
 2. [Break it down](docs/2-break-it-down.md)
 3. [Map steps to technical enablers](docs/3-map-steps-to-technical-enablers.md)
 4. [Choose an agent architecture](docs/4-choose-an-agent-architecture.md)

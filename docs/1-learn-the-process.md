@@ -54,7 +54,7 @@ A description of a process is not enough to design from. Documents say how work 
 
 ## Do the job yourself
 
-Take ten real exceptions from start to finish and time every step. People often misjudge where the time goes. Northwind's clerks say the job is "deciding on exceptions", yet a third of their time is spent finding the current version of a contract.
+Take ten real exceptions from start to finish and time every step. [Guide 1.1](1.1-walk-through-one-exception.md) walks through the first one in Northwind's systems. People often misjudge where the time goes. Northwind's clerks say the job is "deciding on exceptions", yet a third of their time is spent finding the current version of a contract.
 
 ## Interview the people involved
 

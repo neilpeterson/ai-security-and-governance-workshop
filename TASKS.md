@@ -35,7 +35,7 @@ A model plays the stakeholders, each hiding facts you must draw out with good qu
 - [ ] Write a persona prompt for the AP manager, a senior AP clerk, the finance controller and IT security, each with goals and hidden facts. Keep the hidden facts out of your own notes until you uncover them.
 - [ ] Write an interview guide: the last real case, what goes wrong, what must never be automated, volume, time and error rate.
 - [ ] Interview each persona. Record what you uncovered and what you missed.
-- [ ] Work 10 exceptions by hand in the mock estate and time every step.
+- [ ] Work 10 exceptions by hand in the mock estate and time every step, starting with [guide 1.1](docs/1.1-walk-through-one-exception.md).
 - [ ] Write the baseline metrics and the constraints (segregation of duties, approval threshold, who may see what).
 
 ### 1.3 Break it down
