@@ -23,6 +23,7 @@ Targets: median handling time under 8 minutes, 80% of exceptions arrive investig
 | Guide | What you learn | Output | Module |
 |-------|----------------|--------|--------|
 | [1. Learn the process](1-learn-the-process.md) | Scoring the use case; working the process by hand; interviewing stakeholders, with a model playing each one | Scored use case, interview notes, baseline, constraints | 1.1, 1.2 |
+| [1.1 Walk through one exception](1.1-walk-through-one-exception.md) | Working one real exception end to end in the deployed systems | Step times and notes | 1.2 |
 | [2. Break it down](2-break-it-down.md) | The seven questions to ask of every step | Answers for each step | 1.3 |
 | [3. Map steps to technical enablers](3-map-steps-to-technical-enablers.md) | Choosing a technique and approval tier for each step | Step table | 1.3 |
 | [4. Choose an agent architecture](4-choose-an-agent-architecture.md) | Four gates that rule out needless AI; testing four designs against real cases | Comparison and decision | 1.4 |
