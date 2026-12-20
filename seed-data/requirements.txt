@@ -1,0 +1,6 @@
+# Only load.py needs these. generate.py uses the standard library.
+azure-identity~=1.19
+azure-storage-file-share~=12.20
+openpyxl~=3.1
+pyodbc~=5.2
+cryptography>=43  # Stops pip falling back to very old releases when a package feed is slow.

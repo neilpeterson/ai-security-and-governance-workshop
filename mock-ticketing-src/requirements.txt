@@ -1,0 +1,4 @@
+azure-identity~=1.19
+fastapi~=0.115
+pyodbc~=5.2
+uvicorn~=0.34

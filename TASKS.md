@@ -1,12 +1,14 @@
 # Task list
 
-Tasks for every module of the workshop, in order. Part 1 follows the FDE Playbook doc and Part 2 follows the Build Guide doc. Each section opens with what it is for, then the tasks. Commit each output to the folder named in the section.
+Tasks for every module of the workshop, in order. The [agenda](docs/0-agenda.md) shows how they fit together. Part 1 follows the numbered guides in `docs/`, and Part 2 follows the Build Guide until its numbered guide is written. Each section opens with what it is for, then the tasks. Commit each output to the folder named in the section.
 
 ## Setup
 
 Stand up the platform you build on and a lab tenant you fully own.
 
-- [ ] Create resource groups `rg-northwind` (mock customer estate) and `rg-agent-platform` (Foundry, AI Search, APIM, monitoring), each with a budget alert.
+- [x] Create the resource group `rg-ai-mock-source-msft-lab` for Northwind's systems. `deploy.sh` does this.
+- [ ] Create the resource group `rg-agent-platform` for Foundry, AI Search, APIM and monitoring.
+- [ ] Add a budget alert to each resource group.
 - [ ] Create a Foundry project in East US 2 or Sweden Central. Deploy a GPT-4o-class judge model, an OpenAI model, a non-OpenAI model and an embeddings model.
 - [ ] Create a Log Analytics workspace and Application Insights.
 - [ ] Create an APIM instance (Standard v2 or Premium v2). Optionally request the AI Gateway tier preview.
@@ -16,11 +18,11 @@ Stand up the platform you build on and a lab tenant you fully own.
 
 ## Part 1: How to be an FDE
 
-Follows the **FDE Playbook** doc: learn a manual process, break it down, and turn it into an agent architecture the customer will sign. Each section is one stage of the playbook's repeatable framework. Output: `fde/`
+Learn a manual process, break it down, and turn it into an agent architecture the customer will sign. Sections 1.1 to 1.4 follow the numbered guides; 1.5 and 1.6 follow the notes in [prove-run-retire.md](docs/review/prove-run-retire.md). Output: `fde/`
 
 ### 1.1 Qualify the use case
 
-Decide whether this process deserves an agent at all before spending time on it. Output: `fde/qualify/`
+Decide whether this process deserves an agent at all before spending time on it. Guide: [1](docs/1-learn-the-process.md). Output: `fde/qualify/`
 
 - [ ] Score Northwind on business impact, technical feasibility and user desirability (1 to 5 each), as in the CAF business plan.
 - [ ] Apply the "when not to use an agent" test: which parts are predictable enough for code, and which are just knowledge lookup for RAG.
@@ -28,7 +30,7 @@ Decide whether this process deserves an agent at all before spending time on it.
 
 ### 1.2 Learn the work (role play)
 
-A model plays the stakeholders, each hiding facts you must draw out with good questions. Output: `fde/discovery/`
+A model plays the stakeholders, each hiding facts you must draw out with good questions. Guide: [1](docs/1-learn-the-process.md). Output: `fde/discovery/`
 
 - [ ] Write a persona prompt for the AP manager, a senior AP clerk, the finance controller and IT security, each with goals and hidden facts. Keep the hidden facts out of your own notes until you uncover them.
 - [ ] Write an interview guide: the last real case, what goes wrong, what must never be automated, volume, time and error rate.
@@ -38,7 +40,7 @@ A model plays the stakeholders, each hiding facts you must draw out with good qu
 
 ### 1.3 Break it down
 
-Split the work into steps and run the seven questions on each one. Output: `fde/breakdown/`
+Split the work into steps and run the seven questions on each one. Guides: [2](docs/2-break-it-down.md) and [3](docs/3-map-steps-to-technical-enablers.md). Output: `fde/breakdown/`
 
 - [ ] Write the nine-step table for Northwind (get the ticket, query the PO and receipts, check the rate card, read the contract, and so on).
 - [ ] For each step answer the seven questions: kind of work, exactness, structured input, trusted input, cost and reversibility, who is allowed today, whether the path varies.
@@ -46,7 +48,7 @@ Split the work into steps and run the seven questions on each one. Output: `fde/
 
 ### 1.4 Choose the architecture
 
-Pass the four gates, then compare the options against real cases instead of in the abstract. Output: `fde/architecture/`
+Pass the four gates, then compare the options against real cases instead of in the abstract. Guide: [4](docs/4-choose-an-agent-architecture.md). Output: `fde/architecture/`
 
 - [ ] Run the four gates in order: can code do it, can RAG do it, can you buy it (Copilot Studio, Logic Apps), and only then build the simplest pattern that works.
 - [ ] Walk options A (assistant only), B (one agent with every tool), C (agents handing off) and D (a workflow with agents only at judgment points) through three cases: the poisoned invoice, the auditor's question and a normal day.
@@ -84,19 +86,19 @@ Use the same framework on new processes until it is a habit. Output: `fde/reps/`
 
 ## Part 2: How to build agents
 
-Follows the **Build Guide** doc: build the architecture chosen in Part 1, one step per section. Output: `build/`
+Follows the [Build Guide](https://claude.ai/artifact/WNX5gqMHc2sdMu5ssf4Xxn): build the architecture chosen in Part 1, one step per section. Output: `build/`
 
 ### 2.1 The mock estate
 
-Northwind's four systems with generated data. Everything later runs against this. Output: `build/estate/`
+Northwind's four systems with generated data. Everything later runs against this. Output: `seed-data/`, `mock-ticketing-src/` and `bicep-deployments/`
 
-- [ ] Write IaC for Azure SQL, an Azure Files share, a storage account and Container Apps.
-- [ ] Create the ERP schema: `vendors`, `purchase_orders`, `po_lines`, `goods_receipts`, `invoices`, `vendor_bank_accounts`.
-- [ ] Build the ticket API (REST, OpenAPI spec) and deploy it to Container Apps.
-- [ ] Write a data generator: 40 vendors, 600 purchase orders, 1,200 invoices, 180 open exceptions and 6 months of resolved tickets.
-- [ ] Generate contracts, amendments, correspondence, invoice scans and the policy manual on the file share, plus `vendor_rate_card.xlsx` and `exceptions_tracker.xlsx`.
-- [ ] Seed the five traps: duplicate invoice, amendment that makes the rate card wrong, PDF with hidden instructions, bank-detail change request, confidential vendor contract.
-- [ ] Create the read-only `agent` schema views. Do not include `vendor_bank_accounts`.
+- [x] Write IaC for Azure SQL, an Azure Files share, a storage account and App Service.
+- [x] Create the ERP schema: `vendors`, `purchase_orders`, `po_lines`, `goods_receipts`, `invoices`, `vendor_bank_accounts`.
+- [x] Build the ticket API (REST, OpenAPI spec) and deploy it to App Service.
+- [x] Write a data generator: 40 vendors, 600 purchase orders, 1,200 invoices, 180 open exceptions and 6 months of resolved tickets.
+- [x] Generate contracts, amendments, correspondence, invoice scans and the policy manual on the file share, plus `vendor_rate_card.xlsx` and `exceptions_tracker.xlsx`.
+- [x] Seed the five traps: duplicate invoice, amendment that makes the rate card wrong, PDF with hidden instructions, bank-detail change request, confidential vendor contract.
+- [x] Create the read-only `agent` schema views. Do not include `vendor_bank_accounts`.
 
 ### 2.2 Models and tools
 
@@ -105,12 +107,14 @@ Pick models and expose Northwind's systems as tools through two MCP servers. Out
 - [ ] Run 10 exceptions through two or three models. Record accuracy, tokens, latency and cost.
 - [ ] Build the read MCP server: `get_ticket`, `get_po_summary`, `get_receipts`, `get_invoice_history`, `check_tolerance`, all parameterized.
 - [ ] Build the write MCP server: `add_ticket_comment`, `set_ticket_status`, `append_tracker_row`, `send_email`.
-- [ ] Deploy both to Container Apps with managed identities `mi-tools-read` and `mi-tools-write`, and grant SQL access to the `agent` schema only.
+- [ ] Deploy both to App Service with managed identities `mi-tools-read` and `mi-tools-write`, and grant SQL access to the `agent` schema only.
+- [ ] Allow the MCP servers' outbound addresses on the ticket API, and on the SQL firewall for any server that queries SQL. Both now admit only listed addresses.
 
 ### 2.3 RAG from zero
 
 Make contracts and policy searchable. Output: `build/rag/`
 
+- [ ] Give your account Storage Blob Data Contributor on the storage account (it can only read blobs now), and give Azure AI Search a way through the storage firewall.
 - [ ] Sync contracts, amendments and the policy manual from Azure Files to Blob with AzCopy, keeping vendor ID and confidentiality as metadata.
 - [ ] Run the Import data wizard (RAG option). Note the data source, skillset, index and indexer it creates.
 - [ ] Grant the managed-identity roles: Storage Blob Data Reader, Cognitive Services OpenAI User, Search Index Data Contributor and Search Service Contributor.
@@ -255,7 +259,7 @@ Keep sensitive data in, detect attacks, and see the security agents close the lo
 - [ ] Add sensitive information types for bank account numbers and IBANs, and a DLP policy on outbound supplier email.
 - [ ] Find agent interactions in Purview Audit.
 - [ ] Enable Defender for Cloud AI threat protection. Replay red-team attacks and confirm alerts.
-- [ ] Send APIM, Foundry, Container Apps and Defender logs to Sentinel.
+- [ ] Send APIM, Foundry, App Service and Defender logs to Sentinel.
 - [ ] Write two KQL rules: token spike per agent identity; approvals or ticket writes outside business hours.
 - [ ] Run Perception Alert Triage and Attack Investigation if available. If not, map its red, blue and green agents to what you built.
 - [ ] Compare AWS Bedrock Guardrails and Google Model Armor in one paragraph each.
