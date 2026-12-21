@@ -2,7 +2,7 @@
 
 Put every step through the same seven questions. Each answer settles one design decision, so by the end you know the step's technique, safeguards, approval tier, permissions and place in the sequence.
 
-Record your answers in the [Break it down findings template](../templates/break-it-down-findings.md).
+Record your answers in the [Break it down findings template](delivery-templates/break-it-down-findings.md).
 
 ## 1. What kind of work is it?
 
