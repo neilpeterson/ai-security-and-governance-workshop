@@ -16,7 +16,7 @@ python3 generate.py --sqlite out/tickets.db
 | `ticketing/` | 180 open and 420 resolved exceptions, with comments | `ticketing` tables in Azure SQL |
 | `ap-share/` | Contracts, amendments, invoices, emails, policy manual, both spreadsheets and a document manifest | `ap-share` file share |
 | `ap-confidential/` | The confidential vendor's contract | `ap-confidential` file share |
-| `answer_key/` | Cause, action and required source for every exception; true invoice lines; trap list | **Nowhere.** It is the ground truth for module 2.9 |
+| `answer_key/` | Cause, action and required source for every exception; true invoice lines; trap list | **Nowhere.** It is the ground truth for the golden set, built in module 1.5 and used from module 2.9 |
 
 The rate card in SQL is read from `vendor_rate_card.xlsx`, which stays the system of record.
 
