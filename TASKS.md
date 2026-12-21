@@ -40,7 +40,7 @@ A model plays the stakeholders, each hiding facts you must draw out with good qu
 
 ### 1.3 Break it down
 
-Split the work into steps and run the seven questions on each one. Guides: [2](docs/2-break-it-down.md) and [3](docs/3-map-steps-to-technical-enablers.md). Output: `fde/breakdown/`
+Split the work into steps and run the seven questions on each one. Guides: [2](docs/2-break-it-down.md) and [3](docs/3-map-steps-to-technical-enablers.md). Template: [break-it-down-findings.md](templates/break-it-down-findings.md). Output: `fde/breakdown/`
 
 - [ ] Write the nine-step table for Northwind (get the ticket, query the PO and receipts, check the rate card, read the contract, and so on).
 - [ ] For each step answer the seven questions: kind of work, exactness, structured input, trusted input, cost and reversibility, who is allowed today, whether the path varies.
