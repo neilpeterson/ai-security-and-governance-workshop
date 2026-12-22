@@ -124,7 +124,7 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
-| Action: what does the work | **LLM + script.** An LLM-based extraction service (planned: Azure Content Understanding) reads the PDF and returns named fields. A script checks them |
+| Action: what does the work | **LLM + code function.** An LLM-based extraction service (planned: Azure Content Understanding) reads the PDF and returns named fields. A code function checks them |
 | Technique | Document extraction |
 | Approval tier | Read-only |
 | Reason, in one sentence | Supplier PDFs vary in layout, so an LLM reads the fields and code checks what it returns. |
@@ -151,7 +151,7 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
-| Action: what does the work | **Query + script.** A query gets the contract price and tolerance. A script calculates the variance |
+| Action: what does the work | **Query + code function.** A query gets the contract price and tolerance. A code function calculates the variance |
 | Technique | Code, no AI |
 | Approval tier | Read-only |
 | Reason, in one sentence | It must be exact and code can produce it, so the model receives the variance as a fact. |
@@ -178,7 +178,7 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
-| Action: what does the work | **LLM + search.** An LLM agent (the investigator) decides what to search for and picks out the clauses that apply. The search index finds them |
+| Action: what does the work | **LLM agent + search.** An agent (the investigator) decides what to search for and picks out the clauses that apply. The search index finds them |
 | Technique | RAG with citations |
 | Approval tier | Read-only |
 | Reason, in one sentence | The terms are in long text spread over several documents, so search finds the clause and cites it for a clerk to check. |
@@ -205,7 +205,7 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
-| Action: what does the work | **LLM + person.** An LLM (the resolver) drafts the recommendation. A person decides |
+| Action: what does the work | **LLM + person.** One LLM call (the resolver, with no tools) drafts the recommendation. A person decides |
 | Technique | Model drafts a judgment |
 | Approval tier | Person approves first |
 | Reason, in one sentence | Weighing the evidence is real judgment and money moves on it, so a model drafts and a person decides. |
@@ -232,7 +232,7 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
-| Action: what does the work | **LLM + person + script.** An LLM (the resolver) drafts the email. A person approves it. A script sends it |
+| Action: what does the work | **LLM + person + code function.** One LLM call (the resolver) drafts the email. A person approves it. A code function sends it |
 | Technique | Model drafts a message |
 | Approval tier | Person approves first |
 | Reason, in one sentence | Models write good drafts, but sending one commits Northwind, so a person approves it. |
@@ -259,7 +259,7 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
-| Action: what does the work | **Script.** Code calls the ticket API and adds the tracker row |
+| Action: what does the work | **Code function.** It calls the ticket API and adds the tracker row |
 | Technique | Write tool, no AI |
 | Approval tier | Automatic, logged |
 | Reason, in one sentence | The decision was already approved in step 6, so code records it and logs each write. |
@@ -311,15 +311,27 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 |---|------|--------------|--------|-----------|---------------|-----------|--------|
 | 1 | Open the ticket | Event | **Trigger** | Trigger, no AI | None | No model | The match job has already found the failure, so this is an event and not a decision. |
 | 2 | Look up the PO, receipts and past invoices | Lookup | **Query** | Query or API call, no AI | Read-only | No model | The data is structured and must be exact, so fixed queries fetch it and the model never writes SQL. |
-| 3 | Read the invoice | Extraction | **LLM + script** | Document extraction | Read-only | Benefits from a model | Supplier PDFs vary in layout, so an LLM reads the fields and code checks what it returns. |
-| 4 | Check price and tolerance | Calculation | **Query + script** | Code, no AI | Read-only | No model | It must be exact and code can produce it, so the model receives the variance as a fact. |
-| 5 | Find the contract terms | Lookup in text | **LLM + search** | RAG with citations | Read-only | Benefits from a model | The terms are in long text spread over several documents, so search finds the clause and cites it for a clerk to check. |
+| 3 | Read the invoice | Extraction | **LLM + code function** | Document extraction | Read-only | Benefits from a model | Supplier PDFs vary in layout, so an LLM reads the fields and code checks what it returns. |
+| 4 | Check price and tolerance | Calculation | **Query + code function** | Code, no AI | Read-only | No model | It must be exact and code can produce it, so the model receives the variance as a fact. |
+| 5 | Find the contract terms | Lookup in text | **LLM agent + search** | RAG with citations | Read-only | Benefits from a model | The terms are in long text spread over several documents, so search finds the clause and cites it for a clerk to check. |
 | 6 | Decide the resolution | Judgment | **LLM + person** | Model drafts a judgment | Person approves first | Needs a model to think | Weighing the evidence is real judgment and money moves on it, so a model drafts and a person decides. |
-| 7 | Email the supplier or buyer | Communication | **LLM + person + script** | Model drafts a message | Person approves first | Needs a model to think | Models write good drafts, but sending one commits Northwind, so a person approves it. |
-| 8 | Update the ticket and tracker | Action | **Script** | Write tool, no AI | Automatic, logged | No model | The decision was already approved in step 6, so code records it and logs each write. |
+| 7 | Email the supplier or buyer | Communication | **LLM + person + code function** | Model drafts a message | Person approves first | Needs a model to think | Models write good drafts, but sending one commits Northwind, so a person approves it. |
+| 8 | Update the ticket and tracker | Action | **Code function** | Write tool, no AI | Automatic, logged | No model | The decision was already approved in step 6, so code records it and logs each write. |
 | 9 | Change bank details | Action | **Person** | Not automated | Never automated | Person only | A payment to the wrong account is gone for good, so a person follows the existing call-back procedure. |
 
 In step 6 a clerk approves up to USD 10,000, and the AP manager approves above it and for confidential vendors.
+
+**How the actions become a workflow.** In [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/workflows/executors), each step of a workflow is an *executor*, which can be plain code or an agent. The steps that must give the same result every time are code functions.
+
+| Action | In the workflow |
+|--------|-----------------|
+| Trigger | Sits outside the workflow and starts a run |
+| Query | A code function that runs a fixed SQL query |
+| Code function | A function or class registered as an executor. No LLM |
+| LLM | An executor that makes one model call with no tools, or in step 3 calls the extraction service |
+| LLM agent | An agent used as an executor. It chooses which of its tools to call |
+| Search | A tool the agent calls |
+| Person | The workflow [pauses with a request](https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop) and continues when the answer arrives. Step 9 is the exception: it never enters the workflow |
 
 **Model split**
 

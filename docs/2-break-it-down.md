@@ -10,7 +10,7 @@ Record your answers in the [Break it down findings template](delivery-templates/
 
 | If the step is | Then use |
 |----------------|----------|
-| Lookup of a value | A query, script or API call; no model |
+| Lookup of a value | A query, code function or API call; no model |
 | Calculation | Code; no model |
 | Extraction from messy documents | A model or document-extraction service that returns named fields |
 | Judgment | A model that drafts a recommendation with its evidence |
@@ -37,7 +37,7 @@ Record your answers in the [Break it down findings template](delivery-templates/
 
 | If the input is | Then |
 |-----------------|------|
-| Structured: rows and columns, even in a spreadsheet | Query it with SQL, a script or a REST call |
+| Structured: rows and columns, even in a spreadsheet | Query it with SQL, a code function or a REST call |
 | Unstructured, and you already have the document | Extract the fields you need from it |
 | Unstructured, and the answer could be in any of many documents | Search them with retrieval-augmented generation (RAG), and return citations |
 
