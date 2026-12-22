@@ -83,7 +83,7 @@ Plan how the agent gains trust and how it is run and switched off. Output: `fde/
 
 Use the same framework on new processes until it is a habit. Output: `fde/reps/`
 
-- [ ] Rep 1: a model plays an HR lead describing employee onboarding. Run stages 1.1 to 1.4.
+- [ ] Rep 1: a model plays an HR lead describing employee onboarding. Run it from Qualify the use case through Choose the architecture.
 - [ ] Rep 2: the same for customer returns and refunds.
 - [ ] For each rep, ask the model to attack your design as a skeptical architect. Write down what changed.
 - [ ] Answer the pushback drills in writing: approving under USD 10,000, access to the whole file share, evals when clerks review everything, text-to-SQL versus fixed queries, Copilot Studio instead.

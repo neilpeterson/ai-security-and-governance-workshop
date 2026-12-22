@@ -2,7 +2,7 @@
 
 What happens after you choose an architecture. Held here for the build and governance guides. CAF is the Microsoft Cloud Adoption Framework.
 
-| Stage | Produce |
+| Part of the framework | Produce |
 |-------|---------|
 | Prove it and agree on success | Pilot results; golden set, version 1; acceptance thresholds; one-page proposal |
 | Earn autonomy | Autonomy plan: which categories may become automatic, and the evidence each needs |
@@ -21,9 +21,9 @@ The proposal covers the problem, design, what stays human, risks, metrics and pl
 
 ### The golden set
 
-The golden set is an output of this stage, not of the build. Every later evaluation runs against it: the spikes here, the release gate in CI, the evidence for autonomy and the regression runs in production. Thresholds agreed on cases nobody checked mean nothing.
+The golden set is an output of Prove it, not of the build. Every later evaluation runs against it: the spikes here, the release gate in CI, the evidence for autonomy and the regression runs in production. Thresholds agreed on cases nobody checked mean nothing.
 
-Collection starts in stage 2. Each case you work by hand, and each case a stakeholder walks you through, goes into the register with its real outcome. Stage 3 adds edge cases for each step, and stage 4 uses the candidates to test the options. In this stage:
+Collection starts while you learn the work. Each case you work by hand, and each case a stakeholder walks you through, goes into the register with its real outcome. Breaking the process down adds edge cases for each step, and choosing the architecture uses the candidates to test the options. To prove it:
 
 - **Confirm every outcome** with someone allowed to make that decision today. A historical outcome is only a candidate until then.
 - **Check coverage:** every route, every model step, both sides of each approval threshold, every known trap and every case that must go to a person.

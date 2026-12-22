@@ -1,6 +1,6 @@
 # Break it down findings
 
-Template for stage 3 of the FDE Playbook, Break it down. Use it on any engagement: it turns what you learned in stage 2 into one decision per step, a technique, an approval tier and the controls it needs. The step table it produces is the input to stage 4, Choose the architecture.
+Template for the Break it down part of the FDE Playbook. Use it on any engagement: it turns what you learned about the work into one decision per step, a technique, an approval tier and the controls it needs. The step table it produces is what you use next to choose the architecture.
 
 ## How to use this template
 
@@ -9,7 +9,7 @@ Template for stage 3 of the FDE Playbook, Break it down. Use it on any engagemen
 3. Fill in one step findings block per step; copy the block for each extra step. Answer the seven questions with what you saw or were told, and note who told you.
 4. Use the [answer key](#answer-key-the-seven-questions) to pick the answer that fits, then record the action, technique, approval tier and a one-sentence reason. The action names what does the work, such as a query, a code function or an LLM. Always name the LLM if there is one: a technique such as document extraction can run with or without it.
 5. Answer the path question for the process as a whole, then fill in the step table and the model split.
-6. Log anything you could not answer under open questions, with an owner, before stage 4.
+6. Log anything you could not answer under open questions, with an owner, before you choose the architecture.
 
 ## Engagement details
 
@@ -20,8 +20,8 @@ Template for stage 3 of the FDE Playbook, Break it down. Use it on any engagemen
 | Process owner | |
 | FDE | |
 | Date | |
-| Stage 1 scores (impact, feasibility, desirability) | |
-| Stage 2 sources (interviews, walkthroughs, documents) | |
+| Use case scores (impact, feasibility, desirability) | |
+| Sources from learning the work (interviews, walkthroughs, documents) | |
 | Baseline (volume, handling time, error rate) | |
 | Hard constraints (approval thresholds, never-automate rules, segregation of duties) | |
 
@@ -79,9 +79,9 @@ Ask question 7 of the whole process too. The answer decides what controls the se
 | Can cases be classified into a few known types? | | |
 | Where does one person hand off to another? | | |
 
-## Step table for stage 4
+## Step table
 
-The output of stage 3. Fill it from the step findings, one row per step, and take it into Choose the architecture.
+The main output of this template. Fill it from the step findings, one row per step of the process, and use it next to choose the architecture.
 
 | # | Step | Kind of work | Action | Technique | Approval tier | Model use | Reason |
 |---|------|--------------|--------|-----------|---------------|-----------|--------|
@@ -108,7 +108,7 @@ Use these values in the table:
 
 ## Open questions, risks and sign-off
 
-Close or assign every open question before stage 4. An unclear safeguard is a reason to stop, as in stage 1.
+Close or assign every open question before you choose the architecture. An unclear safeguard is a reason to stop, as it was when you qualified the use case.
 
 | Open question or risk | Step | Owner | Due | Resolution |
 |-----------------------|------|-------|-----|------------|
