@@ -56,6 +56,8 @@ A description of a process is not enough to design from. Documents say how work 
 
 Take ten real exceptions from start to finish and time every step. [Guide 1.1](1.1-walk-through-one-exception.md) walks through the first one in Northwind's systems. People often misjudge where the time goes. Northwind's clerks say the job is "deciding on exceptions", yet a third of their time is spent finding the current version of a contract.
 
+Record each case you work, and each one a stakeholder walks you through, as a candidate for the golden set: its inputs, what the right outcome was and who decided it. These real cases with known outcomes become the evaluation data in stage 5, and they are far easier to collect now than later. Use the [golden set template](delivery-templates/golden-set.md).
+
 ## Interview the people involved
 
 Each person knows part of the truth:

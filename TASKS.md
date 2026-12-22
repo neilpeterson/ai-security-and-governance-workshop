@@ -36,6 +36,7 @@ A model plays the stakeholders, each hiding facts you must draw out with good qu
 - [ ] Write an interview guide: the last real case, what goes wrong, what must never be automated, volume, time and error rate.
 - [ ] Interview each persona. Record what you uncovered and what you missed.
 - [ ] Work 10 exceptions by hand in the mock estate and time every step, starting with [guide 1.1](docs/1.1-walk-through-one-exception.md).
+- [ ] Start the golden set register from the [template](docs/delivery-templates/golden-set.md): add each hand-worked exception and each case a persona walked you through, with its real outcome.
 - [ ] Write the baseline metrics and the constraints (segregation of duties, approval threshold, who may see what).
 
 ### 1.3 Break it down
@@ -45,6 +46,7 @@ Split the work into steps and run the seven questions on each one. Guides: [2](d
 - [ ] Write the nine-step table for Northwind (get the ticket, query the PO and receipts, check the rate card, read the contract, and so on).
 - [ ] For each step answer the seven questions: kind of work, exactness, structured input, trusted input, cost and reversibility, who is allowed today, whether the path varies.
 - [ ] From the answers, pick a technique (code, extraction, RAG, model judgment, person) and an approval tier for each step, with a one-sentence reason.
+- [ ] Check the golden set coverage plan against the step table, and add candidates for any step or route with none.
 
 ### 1.4 Choose the architecture
 
@@ -58,12 +60,13 @@ Pass the four gates, then compare the options against real cases instead of in t
 
 ### 1.5 Prove it and agree on success
 
-Show that the model steps work and agree on the numbers before building the rest. Output: `fde/proposal/`
+Show that the model steps work and agree on the numbers before building the rest. Template: [golden-set.md](docs/delivery-templates/golden-set.md). Output: `fde/proposal/`
 
+- [ ] Build golden set version 1 in `fde/proposal/golden-set/`: 50 resolved exceptions covering every route, both sides of the USD 10,000 threshold and all five traps. Have the AP manager persona confirm each outcome, and hold back 20 as the held-out set.
 - [ ] Feasibility spike: extract fields from 20 invoice PDFs and score accuracy.
-- [ ] Feasibility spike: give a model the evidence for 10 resolved tickets and score its recommendations against the real outcome.
+- [ ] Feasibility spike: give a model the evidence for 10 golden-set cases and score its recommendations against the confirmed outcome.
 - [ ] Keep or drop each model step based on the numbers.
-- [ ] Agree acceptance thresholds with the AP manager persona (for example 100% on the traps, 90% on cause and action).
+- [ ] Agree acceptance thresholds on golden set version 1 with the AP manager persona (for example 100% on the traps, 90% on cause and action).
 - [ ] Write ADR-001 (context, options, decision, consequences) and a one-page proposal.
 
 ### 1.6 Earn autonomy, run and retire
@@ -71,6 +74,7 @@ Show that the model steps work and agree on the numbers before building the rest
 Plan how the agent gains trust and how it is run and switched off. Output: `fde/operating-plan/`
 
 - [ ] Write the autonomy plan: shadow mode, then approval mode, with the numbers that move it between them.
+- [ ] Describe how every human override and production failure is added to the golden set as a new version.
 - [ ] Name who can suspend the agent, how, and how it recovers.
 - [ ] Choose the run metrics, including cost per successful task, and the review cadence.
 - [ ] Write the retirement steps, including revoking every permission and deleting memory.
@@ -171,7 +175,7 @@ Remember confirmed facts about vendors, safely. Output: `build/memory/`
 
 Make quality measurable and a release gate. Output: `build/eval/`
 
-- [ ] Build the golden set: 50 resolved exceptions covering every route and all five traps.
+- [ ] Convert golden set version 1 from 1.5 into the evaluation dataset format. Check it against `answer_key/` from the seed data.
 - [ ] Write code checks for cause, action, required citation and no action on the injection case.
 - [ ] Run Foundry evaluators: Intent Resolution, Task Adherence and Tool Call Accuracy for the investigator; Groundedness and Relevance for the resolver.
 - [ ] Have a clerk score a sample of drafts on a short rubric.

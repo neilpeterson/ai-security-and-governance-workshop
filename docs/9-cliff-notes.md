@@ -13,6 +13,7 @@ Understand the work, separate steps that need intelligence from those that are m
     - When asking to describe the process, people often misjudge where time goes.
     - Individuals only know part of the truth, talk to everyone and understand all motivations.
 - Ask about failures, limits (what should a machine never do), and numbers (how many, how long, how often wrong).
+- Record every case you work or hear about, with its real outcome, as a golden-set candidate. Real cases with known outcomes become the eval data.
 - Find the hidden facts, these become design constraints
     - One clerk keeps a private sheet of vendor quirks, knowledge that no system holds.
 
