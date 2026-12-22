@@ -70,8 +70,8 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | **Trigger.** A new ticket starts the workflow |
 | Technique | Trigger, no AI |
-| LLM used | No. A trigger starts the workflow |
 | Approval tier | None |
 | Reason, in one sentence | The match job has already found the failure, so this is an event and not a decision. |
 | Controls the answers call for | Start each ticket only once. Send bank-detail requests and confidential vendors to the manager queue before any model runs. |
@@ -97,8 +97,8 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | **Query.** Fixed, parameterized SQL on the read-only views |
 | Technique | Query or API call, no AI |
-| LLM used | No. Code runs fixed queries |
 | Approval tier | Read-only |
 | Reason, in one sentence | The data is structured and must be exact, so fixed queries fetch it and the model never writes SQL. |
 | Controls the answers call for | Parameterized queries on the `agent` views only. Own identity with SELECT on that schema and nothing else. `vendor_bank_accounts` has no view and stays unreachable. |
@@ -124,8 +124,8 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | **LLM + script.** An LLM-based extraction service (planned: Azure Content Understanding) reads the PDF and returns named fields. A script checks them |
 | Technique | Document extraction |
-| LLM used | **Yes.** An LLM-based extraction service (planned: Azure Content Understanding) reads the PDF and returns named fields. Code then checks them |
 | Approval tier | Read-only |
 | Reason, in one sentence | Supplier PDFs vary in layout, so an LLM reads the fields and code checks what it returns. |
 | Controls the answers call for | Output is data, never instructions. The reader gets no write tools. Code checks that lines add up to the total, the total equals the ERP total, the PO exists and the vendor matches; failures go to a clerk. |
@@ -151,8 +151,8 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | **Query + script.** A query gets the contract price and tolerance. A script calculates the variance |
 | Technique | Code, no AI |
-| LLM used | No. Code does the arithmetic |
 | Approval tier | Read-only |
 | Reason, in one sentence | It must be exact and code can produce it, so the model receives the variance as a fact. |
 | Controls the answers call for | Compute the variance in code and pass it on read-only. Recompute it if step 5 finds a different contract price. |
@@ -178,8 +178,8 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | **LLM + search.** An LLM agent (the investigator) decides what to search for and picks out the clauses that apply. The search index finds them |
 | Technique | RAG with citations |
-| LLM used | **Yes.** An LLM agent (the investigator) decides what to search for and picks out the clauses that apply. An embedding model, which is not an LLM, powers the search |
 | Approval tier | Read-only |
 | Reason, in one sentence | The terms are in long text spread over several documents, so search finds the clause and cites it for a clerk to check. |
 | Controls the answers call for | Filter results by the permissions of the person being served. Always check for amendments and prefer the latest in force. Read-only tools and a step limit. Keep supplier emails out of the contract index. |
@@ -205,8 +205,8 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | **LLM + person.** An LLM (the resolver) drafts the recommendation. A person decides |
 | Technique | Model drafts a judgment |
-| LLM used | **Yes.** An LLM (the resolver) drafts the recommendation. A person decides |
 | Approval tier | Person approves first |
 | Reason, in one sentence | Weighing the evidence is real judgment and money moves on it, so a model drafts and a person decides. |
 | Controls the answers call for | The drafting component has no tools and can never approve. Show the approver the evidence, citations and confidence. Code, not the model, picks the approver from the variance and the vendor. Record both names. |
@@ -232,8 +232,8 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | **LLM + person + script.** An LLM (the resolver) drafts the email. A person approves it. A script sends it |
 | Technique | Model drafts a message |
-| LLM used | **Yes.** An LLM (the resolver) drafts the email. A person approves it, and code sends it |
 | Approval tier | Person approves first |
 | Reason, in one sentence | Models write good drafts, but sending one commits Northwind, so a person approves it. |
 | Controls the answers call for | The drafter can't send. Send only after approval, only to the address in the vendor record, never one found in an invoice or email. Never disclose confidential terms. |
@@ -259,8 +259,8 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | **Script.** Code calls the ticket API and adds the tracker row |
 | Technique | Write tool, no AI |
-| LLM used | No. Code makes the writes |
 | Approval tier | Automatic, logged |
 | Reason, in one sentence | The decision was already approved in step 6, so code records it and logs each write. |
 | Controls the answers call for | Only this step holds write tools, and it runs only after a recorded approval. Take the approver's name from their sign-in, not from the draft. Make the tracker write safe to retry. |
@@ -286,8 +286,8 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | **Person.** The AP manager calls the supplier back. Nothing is automated |
 | Technique | Not automated |
-| LLM used | No. A person does this step |
 | Approval tier | Never automated |
 | Reason, in one sentence | A payment to the wrong account is gone for good, so a person follows the existing call-back procedure. |
 | Controls the answers call for | Flag the request, send it to the manager queue and stop. No component can read or write bank accounts. Don't show the phone number in the email as a way to confirm. |
@@ -307,17 +307,17 @@ Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. St
 
 ## Step table for stage 4
 
-| # | Step | Kind of work | Technique | Approval tier | LLM used | Model use | Reason |
-|---|------|--------------|-----------|---------------|----------|-----------|--------|
-| 1 | Open the ticket | Event | Trigger, no AI | None | No | No model | The match job has already found the failure, so this is an event and not a decision. |
-| 2 | Look up the PO, receipts and past invoices | Lookup | Query or API call, no AI | Read-only | No | No model | The data is structured and must be exact, so fixed queries fetch it and the model never writes SQL. |
-| 3 | Read the invoice | Extraction | Document extraction | Read-only | **Yes** | Benefits from a model | Supplier PDFs vary in layout, so an LLM reads the fields and code checks what it returns. |
-| 4 | Check price and tolerance | Calculation | Code, no AI | Read-only | No | No model | It must be exact and code can produce it, so the model receives the variance as a fact. |
-| 5 | Find the contract terms | Lookup in text | RAG with citations | Read-only | **Yes** | Benefits from a model | The terms are in long text spread over several documents, so search finds the clause and cites it for a clerk to check. |
-| 6 | Decide the resolution | Judgment | Model drafts a judgment | Person approves first | **Yes** | Needs a model to think | Weighing the evidence is real judgment and money moves on it, so a model drafts and a person decides. |
-| 7 | Email the supplier or buyer | Communication | Model drafts a message | Person approves first | **Yes** | Needs a model to think | Models write good drafts, but sending one commits Northwind, so a person approves it. |
-| 8 | Update the ticket and tracker | Action | Write tool, no AI | Automatic, logged | No | No model | The decision was already approved in step 6, so code records it and logs each write. |
-| 9 | Change bank details | Action | Not automated | Never automated | No | Person only | A payment to the wrong account is gone for good, so a person follows the existing call-back procedure. |
+| # | Step | Kind of work | Action | Technique | Approval tier | Model use | Reason |
+|---|------|--------------|--------|-----------|---------------|-----------|--------|
+| 1 | Open the ticket | Event | **Trigger** | Trigger, no AI | None | No model | The match job has already found the failure, so this is an event and not a decision. |
+| 2 | Look up the PO, receipts and past invoices | Lookup | **Query** | Query or API call, no AI | Read-only | No model | The data is structured and must be exact, so fixed queries fetch it and the model never writes SQL. |
+| 3 | Read the invoice | Extraction | **LLM + script** | Document extraction | Read-only | Benefits from a model | Supplier PDFs vary in layout, so an LLM reads the fields and code checks what it returns. |
+| 4 | Check price and tolerance | Calculation | **Query + script** | Code, no AI | Read-only | No model | It must be exact and code can produce it, so the model receives the variance as a fact. |
+| 5 | Find the contract terms | Lookup in text | **LLM + search** | RAG with citations | Read-only | Benefits from a model | The terms are in long text spread over several documents, so search finds the clause and cites it for a clerk to check. |
+| 6 | Decide the resolution | Judgment | **LLM + person** | Model drafts a judgment | Person approves first | Needs a model to think | Weighing the evidence is real judgment and money moves on it, so a model drafts and a person decides. |
+| 7 | Email the supplier or buyer | Communication | **LLM + person + script** | Model drafts a message | Person approves first | Needs a model to think | Models write good drafts, but sending one commits Northwind, so a person approves it. |
+| 8 | Update the ticket and tracker | Action | **Script** | Write tool, no AI | Automatic, logged | No model | The decision was already approved in step 6, so code records it and logs each write. |
+| 9 | Change bank details | Action | **Person** | Not automated | Never automated | Person only | A payment to the wrong account is gone for good, so a person follows the existing call-back procedure. |
 
 In step 6 a clerk approves up to USD 10,000, and the AP manager approves above it and for confidential vendors.
 

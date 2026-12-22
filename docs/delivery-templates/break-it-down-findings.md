@@ -7,7 +7,7 @@ Template for stage 3 of the FDE Playbook, Break it down. Use it on any engagemen
 1. Copy this file into the engagement's folder and fill in the engagement details.
 2. List every step of the process in the step inventory, in the order the work happens today.
 3. Fill in one step findings block per step; copy the block for each extra step. Answer the seven questions with what you saw or were told, and note who told you.
-4. Use the [answer key](#answer-key-the-seven-questions) to pick the answer that fits, then record the technique, whether an LLM is used, the approval tier and a one-sentence reason. Say it outright: a technique such as document extraction can run with or without an LLM.
+4. Use the [answer key](#answer-key-the-seven-questions) to pick the answer that fits, then record the action, technique, approval tier and a one-sentence reason. The action names what does the work, such as a query, a script or an LLM. Always name the LLM if there is one: a technique such as document extraction can run with or without it.
 5. Answer the path question for the process as a whole, then fill in the step table and the model split.
 6. Log anything you could not answer under open questions, with an owner, before stage 4.
 
@@ -60,8 +60,8 @@ One block per step. Each answer settles one design decision.
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | |
 | Technique | |
-| LLM used (yes or no, and what it does) | |
 | Approval tier | |
 | Reason, in one sentence | |
 | Controls the answers call for | |
@@ -83,8 +83,8 @@ Ask question 7 of the whole process too. The answer decides what controls the se
 
 The output of stage 3. Fill it from the step findings, one row per step, and take it into Choose the architecture.
 
-| # | Step | Kind of work | Technique | Approval tier | LLM used | Model use | Reason |
-|---|------|--------------|-----------|---------------|----------|-----------|--------|
+| # | Step | Kind of work | Action | Technique | Approval tier | Model use | Reason |
+|---|------|--------------|--------|-----------|---------------|-----------|--------|
 | 1 | | | | | | | |
 | 2 | | | | | | | |
 | 3 | | | | | | | |
@@ -95,9 +95,9 @@ Use these values in the table:
 
 | Column | Choices |
 |--------|---------|
+| Action | Trigger · Query · Script · Search · LLM · Person. Join them with + when a step needs more than one, in the order they run |
 | Technique | Trigger, no AI · Query or API call, no AI · Code, no AI · Write tool, no AI · Document extraction · RAG with citations · Model drafts a judgment · Model drafts a message · Not automated |
 | Approval tier | None · Read-only · Automatic, logged · Person approves first · Never automated |
-| LLM used | Yes · No |
 | Model use | Needs a model to think · Benefits from a model · No model · Person only |
 
 **Model split.** Count the Model use column. Show this split early to anyone who expects one agent to do the whole job.
