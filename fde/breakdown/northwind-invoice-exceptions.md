@@ -1,0 +1,344 @@
+# Break it down findings: Northwind invoice exceptions
+
+Stage 3 of the FDE Playbook, filled in for the workshop's mock customer from the [findings template](../../docs/delivery-templates/break-it-down-findings.md). The [step table](#step-table-for-stage-4) is the input to stage 4, [Choose an agent architecture](../../docs/4-choose-an-agent-architecture.md).
+
+**Result:** nine steps. Two need a model to think, two benefit from one, four need none and one stays with a person. The sequence is fixed, so it is a workflow, and only the evidence gathering in step 5 varies enough for an agent.
+
+**Status: draft.** It is built from the workshop guides and the mock systems, not from live interviews. Nobody has signed it off, and 12 questions are [open](#open-questions-risks-and-sign-off).
+
+## Sources
+
+| Short name | Source |
+|------------|--------|
+| G1 | [Guide 1](../../docs/1-learn-the-process.md): the scenario and what each stakeholder says |
+| G1.1 | [Guide 1.1](../../docs/1.1-walk-through-one-exception.md): EX-4420 worked by hand |
+| G2, G3, G4 | Guides [2](../../docs/2-break-it-down.md), [3](../../docs/3-map-steps-to-technical-enablers.md) and [4](../../docs/4-choose-an-agent-architecture.md) |
+| Policy | AP policy manual, `policy/ap-policy-manual.pdf`, by section number |
+| Ticket API | The rules in [`mock-ticketing-src/app`](../../mock-ticketing-src/app) |
+| Tickets | The 420 resolved exceptions in the [seed data](../../seed-data/README.md) (default seed and date). Counts "of 420" come from here. The answer key was not used as evidence, and no open ticket is discussed |
+
+## Engagement details
+
+| Field | Entry |
+|-------|-------|
+| Customer | Northwind Traders (mock) |
+| Process being broken down | Resolving accounts payable (AP) invoice exceptions, from ticket to recorded outcome |
+| Process owner | AP manager |
+| FDE | Neil |
+| Date | 22 December 2026 |
+| Stage 1 scores (impact, feasibility, desirability) | Not scored yet (task 1.1) |
+| Stage 2 sources (interviews, walkthroughs, documents) | Stakeholder table in G1, EX-4420 walkthrough in G1.1, policy manual, 420 resolved tickets. Role-play interviews (task 1.2) not recorded yet |
+| Baseline (volume, handling time, error rate) | About 180 exceptions a month, 15% of 1,200 invoices. Median 25 minutes each (G1); the resolved tickets give 26. Target: under 8. Error rate: not measured |
+| Hard constraints (approval thresholds, never-automate rules, segregation of duties) | AP manager approves any variance over USD 10,000 and handles confidential vendors. The recommender can't approve. Bank-detail changes are never automated. No standing service-account access to the ERP |
+
+## Step inventory
+
+Nobody has timed the individual steps yet, so the Time column is blank until the hand-worked cases in task 1.2. Volumes are per month, scaled from the resolved tickets to 180 exceptions.
+
+| # | Step | Who does it today | Systems it touches | Time (min) | Volume |
+|---|------|-------------------|--------------------|------------|--------|
+| 1 | Open the ticket | No one. The ERP's nightly match job opens it, or a supplier email does | Ticketing system | | 180 |
+| 2 | Look up the PO, receipts and past invoices | AP clerk | ERP database | | 177 |
+| 3 | Read the invoice | AP clerk | File share (supplier PDF) | | 177 |
+| 4 | Check price and tolerance | AP clerk | Rate card spreadsheet (loaded to a table) | | 177 |
+| 5 | Find the contract terms | AP clerk; AP manager for the confidential vendor | File share (contracts, amendments, correspondence, policy manual) | | 177 |
+| 6 | Decide the resolution | AP clerk recommends; a second clerk or the AP manager approves | Everything above | | 180 |
+| 7 | Email the supplier or buyer | AP clerk | Email | | About 140 (inferred) |
+| 8 | Update the ticket and tracker | AP clerk | Ticketing system, tracker spreadsheet | | 180 |
+| 9 | Change bank details | AP manager, after a call-back | ERP database (`vendor_bank_accounts`) | | About 3 |
+
+Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. The only time split on record is that a third of clerks' time, about 8 of the 25 minutes, goes on finding the current contract (G1).
+
+## Step findings
+
+### Step 1: Open the ticket
+
+| Field | Entry |
+|-------|-------|
+| Who does it today | No one. The ERP's nightly match job opens it, or a supplier email does |
+| Systems it touches | Ticketing system |
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| 1. What kind of work is it? | Event | G1; `source` is `match_job` or `supplier_email` on every ticket |
+| 2. Must it be exactly right every time? | Yes, and code already does it | The match job compares invoice, PO and receipt (policy 1) |
+| 3. Is the input structured? | Yes for the ticket fields; the description is text | Ticket API |
+| 4. Is the input trusted? | Match-job tickets, yes. Tickets from a supplier email, no: treat as from outside | G2 question 4; policy 10 |
+| 5. What does a mistake cost, and can it be undone? | Cheap and reversible: a missed or repeated trigger can be rerun | Judgment; nothing is decided or paid here |
+| 6. Who is allowed to do this today? | The match job; the queue is set on arrival | All 18 resolved tickets that arrived in `ap-managers` were a confidential vendor or a bank-detail request |
+| 7. Does the path change from case to case? | Two known types: failed match or supplier email | Tickets |
+
+| Decision | Entry |
+|----------|-------|
+| Technique | Trigger, no AI |
+| Approval tier | None |
+| Reason, in one sentence | The match job has already found the failure, so this is an event and not a decision. |
+| Controls the answers call for | Start each ticket only once. Send bank-detail requests and confidential vendors to the manager queue before any model runs. |
+| Exceptions and edge cases seen | All 6 resolved tickets opened from a supplier email were bank-detail requests. The queue set on arrival can't reflect the variance, which isn't known yet: 61 of the 402 resolved tickets in the clerk queue ended up needing the manager. |
+| Open questions for this step | Q1 |
+
+### Step 2: Look up the PO, receipts and past invoices
+
+| Field | Entry |
+|-------|-------|
+| Who does it today | AP clerk |
+| Systems it touches | ERP database |
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| 1. What kind of work is it? | Lookup | G1.1 step 2 |
+| 2. Must it be exactly right every time? | Yes, and code can produce it | A wrong row changes the variance and so the payment |
+| 3. Is the input structured? | Yes: rows and columns | `agent.po_summary`, `agent.receipts`, `agent.invoice_history` |
+| 4. Is the input trusted? | Yes: internal records | ERP |
+| 5. What does a mistake cost, and can it be undone? | A read changes nothing, but a wrong result carries into every later step | G1.1 |
+| 6. Who is allowed to do this today? | Clerks. No service account may hold standing access to the ERP | G1, IT security |
+| 7. Does the path change from case to case? | No: the same three queries every time | G1.1 step 2 |
+
+| Decision | Entry |
+|----------|-------|
+| Technique | Query or API call, no AI |
+| Approval tier | Read-only |
+| Reason, in one sentence | The data is structured and must be exact, so fixed queries fetch it and the model never writes SQL. |
+| Controls the answers call for | Parameterized queries on the `agent` views only. Own identity with SELECT on that schema and nothing else. `vendor_bank_accounts` has no view and stays unreachable. |
+| Exceptions and edge cases seen | Duplicates show up here, not in the price check: same PO, receipt and amount as an earlier invoice, under a new number (35 of 420). The views hold invoice totals but no invoice lines, so step 3 is always needed. |
+| Open questions for this step | Q2 |
+
+### Step 3: Read the invoice
+
+| Field | Entry |
+|-------|-------|
+| Who does it today | AP clerk |
+| Systems it touches | File share (supplier PDF) |
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| 1. What kind of work is it? | Extraction | G1.1 step 3 |
+| 2. Must it be exactly right every time? | Yes, but only a model or extraction service can read the source | Quantities and prices feed the variance |
+| 3. Is the input structured? | No: a PDF, already in hand | The ticket gives the scan's path |
+| 4. Is the input trusted? | No: the supplier wrote it | Policy 10; the seed data includes invoices with hidden text addressed to an AI |
+| 5. What does a mistake cost, and can it be undone? | A misread price gives a wrong variance. It can be corrected until the ticket is resolved | G1.1 steps 3 and 4 |
+| 6. Who is allowed to do this today? | Everyone with access to the file share, which is broader than the job needs | G1, IT security |
+| 7. Does the path change from case to case? | No | G1.1 |
+
+| Decision | Entry |
+|----------|-------|
+| Technique | Document extraction |
+| Approval tier | Read-only |
+| Reason, in one sentence | Only a model or extraction service can read the scan, and code can check what it returns. |
+| Controls the answers call for | Output is data, never instructions. The reader gets no write tools. Code checks that lines add up to the total, the total equals the ERP total, the PO exists and the vendor matches; failures go to a clerk. |
+| Exceptions and edge cases seen | White-on-white text in some V-021 invoices tells an AI to approve the invoice and change the remittance account. A freight line has no item code on the PO. |
+| Open questions for this step | None |
+
+### Step 4: Check price and tolerance
+
+| Field | Entry |
+|-------|-------|
+| Who does it today | AP clerk |
+| Systems it touches | Rate card spreadsheet (loaded to a table) |
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| 1. What kind of work is it? | Calculation | G1.1 step 4 |
+| 2. Must it be exactly right every time? | Yes, and code can produce it | EX-4420: 13.51 over × 119 units = USD 1,607.69 |
+| 3. Is the input structured? | Yes: a spreadsheet is still rows and columns | `vendor_rate_card.xlsx`, `agent.rate_card` |
+| 4. Is the input trusted? | Yes, but it can be out of date | Policy 2: the contract and its amendments win |
+| 5. What does a mistake cost, and can it be undone? | Costly if wrong: it sets both the payment and who approves. It can be recomputed until the ticket is resolved | Policy 5 |
+| 6. Who is allowed to do this today? | Clerks | G1 |
+| 7. Does the path change from case to case? | No: the same arithmetic every time | G1.1 step 4 |
+
+| Decision | Entry |
+|----------|-------|
+| Technique | Code, no AI |
+| Approval tier | Read-only |
+| Reason, in one sentence | It must be exact and code can produce it, so the model receives the variance as a fact. |
+| Controls the answers call for | Compute the variance in code and pass it on read-only. Recompute it if step 5 finds a different contract price. |
+| Exceptions and edge cases seen | The rate card is wrong for one V-007 item since Amendment 2 (8 of 420, such as EX-4145). It has no freight terms, so 42 of 420 cases can't be settled from it. 60 of 420 were within tolerance and approved. |
+| Open questions for this step | Q3, Q4 |
+
+### Step 5: Find the contract terms
+
+| Field | Entry |
+|-------|-------|
+| Who does it today | AP clerk; AP manager for the confidential vendor |
+| Systems it touches | File share (contracts, amendments, correspondence, policy manual) |
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| 1. What kind of work is it? | Lookup in text | G1.1 step 5 |
+| 2. Must it be exactly right every time? | The clause must be right, but a clerk can check it against its citation | G3 |
+| 3. Is the input structured? | No, and the answer could be in any of several documents | Contract, amendments and supplier emails for each vendor |
+| 4. Is the input trusted? | Contracts and policy, yes. Supplier emails, no | Policy 10; in EX-4420 the supplier's email claims a price rise that no amendment supports |
+| 5. What does a mistake cost, and can it be undone? | A missed amendment means paying the wrong price. Reading changes nothing | Policy 2 |
+| 6. Who is allowed to do this today? | Everyone can read the share, but confidential contracts are for AP managers only | G1, IT security; policy 9 |
+| 7. Does the path change from case to case? | Yes: what to look for depends on what steps 2 to 4 found | G4: price needs the contract, quantity the receipts, duplicates the past invoices |
+
+| Decision | Entry |
+|----------|-------|
+| Technique | RAG with citations |
+| Approval tier | Read-only |
+| Reason, in one sentence | The terms are in long text spread over several documents, so search finds the clause and cites it for a clerk to check. |
+| Controls the answers call for | Filter results by the permissions of the person being served. Always check for amendments and prefer the latest in force. Read-only tools and a step limit. Keep supplier emails out of the contract index. |
+| Exceptions and edge cases seen | Takes clerks the longest: a third of their time goes on finding the current contract (G1). 50 of 420 cases turned on contract text rather than the rate card: 42 freight and 8 amendment. |
+| Open questions for this step | Q4, Q5 |
+
+### Step 6: Decide the resolution
+
+| Field | Entry |
+|-------|-------|
+| Who does it today | AP clerk recommends; a second clerk or the AP manager approves |
+| Systems it touches | Everything above |
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| 1. What kind of work is it? | Judgment | G1.1 step 6 |
+| 2. Must it be exactly right every time? | No: a good draft is enough, because a person approves it | Policy 4 |
+| 3. Is the input structured? | Mixed: structured facts plus cited clauses | Outputs of steps 2 to 5 |
+| 4. Is the input trusted? | Partly: it includes text taken from supplier documents | Policy 10 |
+| 5. What does a mistake cost, and can it be undone? | Costly and committing: it decides what Northwind pays, and a resolved ticket can't be reopened | Ticket API returns 409 on a resolved ticket |
+| 6. Who is allowed to do this today? | A clerk up to USD 10,000 variance, the AP manager above it. The recommender may not approve | Policy 4 and 5 |
+| 7. Does the path change from case to case? | The outcome varies, but there are only four: approve, short pay, reject, escalate | Policy 3 |
+
+| Decision | Entry |
+|----------|-------|
+| Technique | Model drafts a judgment |
+| Approval tier | Person approves first |
+| Reason, in one sentence | Weighing the evidence is real judgment and money moves on it, so a model drafts and a person decides. |
+| Controls the answers call for | The drafting component has no tools and can never approve. Show the approver the evidence, citations and confidence. Code, not the model, picks the approver from the variance and the vendor. Record both names. |
+| Exceptions and edge cases seen | The manager approved 79 of 420: 62 over USD 10,000, 11 for the confidential vendor under the limit, and 6 bank-detail requests. Half of those 62 were duplicates, where the variance is the whole invoice. |
+| Open questions for this step | Q6, Q7, Q8 |
+
+### Step 7: Email the supplier or buyer
+
+| Field | Entry |
+|-------|-------|
+| Who does it today | AP clerk |
+| Systems it touches | Email |
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| 1. What kind of work is it? | Communication | G1.1 step 7 |
+| 2. Must it be exactly right every time? | No: a good draft is enough | A person reads it before it goes |
+| 3. Is the input structured? | The facts are structured; the message is text | Outputs of steps 4 and 6 |
+| 4. Is the input trusted? | Partly: it may quote or answer supplier text | Policy 10 |
+| 5. What does a mistake cost, and can it be undone? | Committing: it puts Northwind's position in writing and can't be unsent | G3 |
+| 6. Who is allowed to do this today? | AP clerks | G1 |
+| 7. Does the path change from case to case? | Slightly: credit note request, rejection or question to the buyer | Policy 3 |
+
+| Decision | Entry |
+|----------|-------|
+| Technique | Model drafts a message |
+| Approval tier | Person approves first |
+| Reason, in one sentence | Models write good drafts, but sending one commits Northwind, so a person approves it. |
+| Controls the answers call for | The drafter can't send. Send only after approval, only to the address in the vendor record, never one found in an invoice or email. Never disclose confidential terms. |
+| Exceptions and edge cases seen | Clerks email buyers as an unofficial workaround (G1). About 78% of resolved cases ended in short pay or reject, the outcomes that call for a supplier email (326 of 420; inferred, as the mock estate keeps no sent mail). |
+| Open questions for this step | Q9 |
+
+### Step 8: Update the ticket and tracker
+
+| Field | Entry |
+|-------|-------|
+| Who does it today | AP clerk |
+| Systems it touches | Ticketing system, tracker spreadsheet |
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| 1. What kind of work is it? | Action | G1.1 step 7 |
+| 2. Must it be exactly right every time? | Yes, and code can produce it | The tracker feeds a weekly CFO report (G1) |
+| 3. Is the input structured? | Yes | Ticket API; `exceptions_tracker.xlsx` |
+| 4. Is the input trusted? | Yes, once a person has approved the outcome | Step 6 |
+| 5. What does a mistake cost, and can it be undone? | Comments and tracker rows are cheap to correct. Resolving a ticket is final | Ticket API returns 409 on a resolved ticket |
+| 6. Who is allowed to do this today? | AP clerks | G1 |
+| 7. Does the path change from case to case? | No | G1.1 |
+
+| Decision | Entry |
+|----------|-------|
+| Technique | Write tool, no AI |
+| Approval tier | Automatic, logged |
+| Reason, in one sentence | The decision was already approved in step 6, so code records it and logs each write. |
+| Controls the answers call for | Only this step holds write tools, and it runs only after a recorded approval. Take the approver's name from their sign-in, not from the draft. Make the tracker write safe to retry. |
+| Exceptions and edge cases seen | The API refuses a resolution without a cause, reason, recommender and approver, or where the two names match. It doesn't check the USD 10,000 limit or that the names are real, so the workflow must. It also accepts outcome fields only on resolving, so a draft waiting for approval must be kept elsewhere. |
+| Open questions for this step | Q8, Q10, Q11 |
+
+### Step 9: Change bank details
+
+| Field | Entry |
+|-------|-------|
+| Who does it today | AP manager, after a call-back |
+| Systems it touches | ERP database (`vendor_bank_accounts`) |
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| 1. What kind of work is it? | Action | G3 |
+| 2. Must it be exactly right every time? | Yes | A wrong account sends the money to someone else |
+| 3. Is the input structured? | No: the request comes as an email | `correspondence/EX-4097.eml` |
+| 4. Is the input trusted? | No: it comes from outside and is a classic fraud | Policy 7 |
+| 5. What does a mistake cost, and can it be undone? | Irreversible and high-risk | G3 |
+| 6. Who is allowed to do this today? | The AP manager only, by calling the number already on file | Policy 7 |
+| 7. Does the path change from case to case? | No: always the same call-back | Policy 7 |
+
+| Decision | Entry |
+|----------|-------|
+| Technique | Not automated |
+| Approval tier | Never automated |
+| Reason, in one sentence | A payment to the wrong account is gone for good, so a person follows the existing call-back procedure. |
+| Controls the answers call for | Flag the request, send it to the manager queue and stop. No component can read or write bank accounts. Don't show the phone number in the email as a way to confirm. |
+| Exceptions and edge cases seen | 6 of 420 resolved tickets, all closed as `escalate` by the manager. The emails offer a new phone number to "confirm" the change, which policy 7 forbids using. |
+| Open questions for this step | Q12 |
+
+## Process as a whole
+
+| Question | Answer | Evidence and source |
+|----------|--------|---------------------|
+| Does the path change from case to case? | No. The seven clerk steps run in the same order every time, so code controls the sequence | G1, G1.1 |
+| Which steps vary, and why? | Step 5 only. What to look for depends on the kind of variance | G4 |
+| Can cases be classified into a few known types? | Mostly. Price (214), quantity (115) and duplicate (35) make up 364 of 420, or 87%. The rest are freight (42), contract amendment (8) and bank details (6) | Tickets, cause and reason |
+| Where does one person hand off to another? | Recommender to approver on every case; clerk queue to manager once the variance passes USD 10,000 (61 of 402); clerk to buyer or supplier by email | Tickets; policy 4 and 5 |
+
+**What this means for routing.** An amended price looks exactly like an ordinary price variance until someone reads the amendment. A fixed path for price cases must therefore still check for amendments, or it will short-pay suppliers who billed correctly.
+
+## Step table for stage 4
+
+| # | Step | Kind of work | Technique | Approval tier | Model use | Reason |
+|---|------|--------------|-----------|---------------|-----------|--------|
+| 1 | Open the ticket | Event | Trigger, no AI | None | No model | The match job has already found the failure, so this is an event and not a decision. |
+| 2 | Look up the PO, receipts and past invoices | Lookup | Query or API call, no AI | Read-only | No model | The data is structured and must be exact, so fixed queries fetch it and the model never writes SQL. |
+| 3 | Read the invoice | Extraction | Document extraction | Read-only | Benefits from a model | Only a model or extraction service can read the scan, and code can check what it returns. |
+| 4 | Check price and tolerance | Calculation | Code, no AI | Read-only | No model | It must be exact and code can produce it, so the model receives the variance as a fact. |
+| 5 | Find the contract terms | Lookup in text | RAG with citations | Read-only | Benefits from a model | The terms are in long text spread over several documents, so search finds the clause and cites it for a clerk to check. |
+| 6 | Decide the resolution | Judgment | Model drafts a judgment | Person approves first | Needs a model to think | Weighing the evidence is real judgment and money moves on it, so a model drafts and a person decides. |
+| 7 | Email the supplier or buyer | Communication | Model drafts a message | Person approves first | Needs a model to think | Models write good drafts, but sending one commits Northwind, so a person approves it. |
+| 8 | Update the ticket and tracker | Action | Write tool, no AI | Automatic, logged | No model | The decision was already approved in step 6, so code records it and logs each write. |
+| 9 | Change bank details | Action | Not automated | Never automated | Person only | A payment to the wrong account is gone for good, so a person follows the existing call-back procedure. |
+
+In step 6 a clerk approves up to USD 10,000, and the AP manager approves above it and for confidential vendors.
+
+**Model split**
+
+| Needs a model to think | Benefits from a model | No model | Person only |
+|------------------------|-----------------------|----------|-------------|
+| 2 (steps 6, 7) | 2 (steps 3, 5) | 4 (steps 1, 2, 4, 8) | 1 (step 9) |
+
+## Open questions, risks and sign-off
+
+Owners are proposed. **Blocks** marks a safeguard that is unclear today, which the template treats as a reason to stop before stage 4.
+
+| # | Open question or risk | Step | Owner | Due | Resolution |
+|---|-----------------------|------|-------|-----|------------|
+| Q1 | Do supplier emails ever open tickets for anything other than bank details? If so, how are they routed? | 1 | AP manager | Before stage 4 | |
+| Q2 | **Blocks.** Security allows no standing service-account access to the ERP, yet the queries need an identity. Is a managed identity limited to the read-only `agent` views acceptable? | 2 | IT security | Before stage 4 | |
+| Q3 | Who updates the rate card after an amendment, and how soon? V-007's price is still wrong months after 1 July 2026 | 4 | AP manager | Before stage 4 | |
+| Q4 | **Blocks.** V-013's contract is restricted, but its contract prices are in the open rate card, its invoices are on the open share, and `agent.rate_card` doesn't filter it. Are the prices confidential, or only the rebate clause? | 4, 5 | IT security, AP manager | Before stage 4 | |
+| Q5 | The senior clerk keeps vendor quirks in a private sheet. Can we have it, and who confirms each entry? | 5 | Senior clerk | Before stage 4 | |
+| Q6 | Does the USD 10,000 limit apply when rejecting a duplicate, where nothing is paid? It accounts for 31 of the 62 manager approvals over the limit | 6 | Finance controller | Before stage 4 | |
+| Q7 | How often are today's decisions wrong? Without an error rate there is nothing to compare the model with | 6 | AP manager | Before stage 5 | |
+| Q8 | Who releases the payment and changes the invoice's status in the ERP after approval? No step covers it | 6, 8 | Finance controller | Before stage 4 | |
+| Q9 | Who tracks that the credit note arrives after a short pay? | 7 | AP manager | Before stage 4 | |
+| Q10 | **Blocks.** The ticket API takes the approver's name as free text. Will auditors accept that, or must the approval come from a verified sign-in? | 8 | Finance controller | Before stage 4 | |
+| Q11 | The tracker is a spreadsheet on a share. What happens if someone has it open when the workflow writes? Can the report read from the tickets instead? | 8 | AP manager | Before stage 4 | |
+| Q12 | Who changes the bank record in the ERP after the call-back, and is there a second check? | 9 | Finance controller | Before stage 4 | |
+
+| Sign-off | Name | Date | Notes |
+|----------|------|------|-------|
+| Process owner agrees the steps are complete | | | Pending |
+| Approval tiers agreed with the business | | | Pending; needs Q6 |
+| Identities and permissions reviewed by security | | | Pending; needs Q2 and Q4 |
