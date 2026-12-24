@@ -1,23 +1,54 @@
 # Break it down findings: Northwind invoice exceptions
 
-The Break it down part of the FDE Playbook, filled in for the workshop's mock customer from the [findings template](../../docs/delivery-templates/break-it-down-findings.md). The [step table](#step-table) is what you use next to [choose an agent architecture](../../docs/4-choose-an-agent-architecture.md).
+The Break it down part of the FDE Playbook, filled in for the workshop's mock customer from the [findings template](../docs/delivery-templates/break-it-down-findings.md). It starts with an [overview](#overview); the [step table](#step-table) has the detail you need next to [choose an agent architecture](../docs/4-choose-an-agent-architecture.md). Sources are in the [appendix](#appendix-sources).
 
-**Result:** nine steps, and four use an LLM: reading the invoice (3), finding contract terms (5), deciding the resolution (6) and drafting the email (7). Two of the nine need a model to think, two benefit from one, four need none and one stays with a person. The sequence is fixed, so it is a workflow, and only the evidence gathering in step 5 varies enough for an agent.
+## Overview
 
-**Made-up values.** Northwind is a mock customer, so anything the guides and mock systems don't supply was invented to complete the exercise. Every invented value is marked †: step times, use case scores, the error rate, the answers to the 12 questions and the sign-offs. Replace them with your own as you work the Qualify the use case and Learn the work tasks. Everything unmarked comes from the sources below.
+### The process
 
-## Sources
+Northwind Traders is a mock mid-size distributor. Its accounts payable (AP) team checks each supplier invoice against the purchase order (PO) and the goods receipt, a check called the three-way match. When they disagree, the ERP opens an exception ticket and holds the invoice, and a clerk works out why.
 
-| Short name | Source |
-|------------|--------|
-| Process guide | [Learn the process](../../docs/1-learn-the-process.md): the scenario and what each stakeholder says |
-| Walkthrough | [Walk through one exception](../../docs/1.1-walk-through-one-exception.md): EX-4420 worked by hand |
-| Seven questions guide | [Break it down](../../docs/2-break-it-down.md) |
-| Techniques guide | [Map steps to technical enablers](../../docs/3-map-steps-to-technical-enablers.md) |
-| Architecture guide | [Choose an agent architecture](../../docs/4-choose-an-agent-architecture.md) |
-| Policy | AP policy manual, `policy/ap-policy-manual.pdf`, by section number |
-| Ticket API | The rules in [`mock-ticketing-src/app`](../../mock-ticketing-src/app) |
-| Tickets | The 420 resolved exceptions in the [seed data](../../seed-data/README.md) (default seed and date). Counts "of 420" come from here. The answer key was not used as evidence, and no open ticket is discussed |
+The clerk looks up the order and receipts, reads the invoice, checks the contracted price and tolerance, and searches the file share for the contract and its amendments. Each case ends in one of four outcomes: approve, short pay with a credit note request, reject, or escalate to the AP manager. A second person approves it. The clerk then emails the supplier and updates the ticket and the manager's tracker.
+
+To feel the work for yourself, simulate it [on your computer](simulate-locally.md) or [on Azure](simulate-on-azure.md).
+
+### What it costs today and what Northwind wants
+
+| | Today | Goal |
+|---|-------|------|
+| Volume | About 180 exceptions a month, 15% of 1,200 invoices | Same volume |
+| Time per exception | 25 minutes (median) | Under 8 minutes |
+| Clerk time per month | About 75 hours, shared by four clerks | Under 24 hours |
+| Wrong decisions | About 6% | No worse |
+| Controls | Two people on every decision; the manager above USD 10,000 | Unchanged |
+
+The deadline is real: two of the four clerks leave in March.
+
+### What we found
+
+- **Clerks spend their time searching.** They say the job is deciding on exceptions, but a third of their time goes on finding the current contract.
+- **Most cases are routine.** Price, quantity and duplicate cases make up 87% of the 420 resolved tickets.
+- **The rate card can't settle every case.** 50 of the 420 (12%) turned on contract text: 42 on freight terms and 8 on an amendment the rate card had missed.
+- **Supplier documents can't be trusted.** Some invoices carry hidden text telling an AI to approve them, and some emails ask to change bank details, a classic fraud.
+- **Controls must survive automation.** Whoever recommends an outcome can't approve it, and bank details change only after a phone call-back.
+- **Most of the work needs no AI.** Of the nine steps, four use an LLM, four are plain code or queries, and one stays with a person.
+
+### The proposed agent
+
+This is a workflow with one agent inside it, not one agent that does everything. The order of steps never changes, so code controls it. An LLM is used only where the work needs reading or judgment.
+
+| Part | What it does | What it can reach | What it can't do |
+|------|--------------|-------------------|------------------|
+| Workflow (code) | Runs the steps in order, queries the ERP, calculates the variance and picks the approver | Read-only `agent` views | Skip a check or an approval |
+| Invoice reader (LLM extraction) | Turns the supplier's PDF into named fields, which code then checks | The one invoice it is given | Act on anything written in the invoice |
+| **Investigator (LLM agent)** | Searches contracts, amendments and policy, and returns the clauses that apply with citations | Read-only queries and contract search, limited to what the person being served may see | Write anything, or go past its step limit |
+| Resolver (one LLM call) | Drafts the recommendation and the supplier email from the evidence | Nothing: it has no tools | Approve or send |
+| Approver (person) | Accepts or declines the draft. A clerk up to USD 10,000, the AP manager above it and for confidential vendors | The draft, evidence and citations | Approve their own recommendation |
+| Write step (code) | Sends the email and updates the ticket and tracker | Email, ticket API and tracker, only after approval | Run without a recorded approval |
+
+Bank-detail changes never enter the workflow. They go straight to the AP manager.
+
+**Can it reach the goal?** The steps the workflow takes over (2 to 5, and 8) account for 18 of the 25 minutes. That leaves about 7 for a person to decide and approve the email, less if the drafts are good. This is an estimate until it is tested on real cases.
 
 ## Engagement details
 
@@ -28,25 +59,25 @@ The Break it down part of the FDE Playbook, filled in for the workshop's mock cu
 | Process owner | AP manager |
 | FDE | Neil |
 | Date | 22 December 2026 |
-| Use case scores (impact, feasibility, desirability) | Impact 4, feasibility 4, desirability 3 †. Impact: a clear target and two clerks leaving. Feasibility: most steps need no model. Desirability: clerks want less searching, but the AP manager distrusts "AI approving things" |
-| Sources from learning the work (interviews, walkthroughs, documents) | Stakeholder table in the process guide, the EX-4420 walkthrough, policy manual, 420 resolved tickets. Follow-up answers from the AP manager, senior clerk, finance controller and IT security † |
-| Baseline (volume, handling time, error rate) | About 180 exceptions a month, 15% of 1,200 invoices. Median 25 minutes each (process guide); the resolved tickets give 26. Target: under 8. Error rate: 6% †, from the finance controller's review of 50 resolved exceptions, 3 of them wrong |
+| Use case scores (impact, feasibility, desirability) | Impact 4, feasibility 4, desirability 3. Impact: a clear target and two clerks leaving. Feasibility: most steps need no model. Desirability: clerks want less searching, but the AP manager distrusts "AI approving things" |
+| Sources from learning the work (interviews, walkthroughs, documents) | Stakeholder table in the process guide, the EX-4420 walkthrough, policy manual, 420 resolved tickets. Follow-up answers from the AP manager, senior clerk, finance controller and IT security |
+| Baseline (volume, handling time, error rate) | About 180 exceptions a month, 15% of 1,200 invoices. Median 25 minutes each (process guide); the resolved tickets give 26. Target: under 8. Error rate: 6%, from the finance controller's review of 50 resolved exceptions, 3 of them wrong |
 | Hard constraints (approval thresholds, never-automate rules, segregation of duties) | AP manager approves any variance over USD 10,000 and handles confidential vendors. The recommender can't approve. Bank-detail changes are never automated. No standing service-account access to the ERP |
 
 ## Step inventory
 
-Times are made up † for a typical exception, and steps 1 to 8 add up to the 25-minute median. Step 9 is the median for the 6 resolved bank-detail tickets, not an invented figure. Volumes are per month, scaled from the resolved tickets to 180 exceptions.
+Times are estimates for a typical exception, and steps 1 to 8 add up to the 25-minute median. Step 9 is the median for the 6 resolved bank-detail tickets. Volumes are per month, scaled from the resolved tickets to 180 exceptions.
 
 | # | Step | Who does it today | Systems it touches | Time (min) | Volume |
 |---|------|-------------------|--------------------|------------|--------|
-| 1 | Open the ticket | No one. The ERP's nightly match job opens it, or a supplier email does | Ticketing system | 0 † | 180 |
-| 2 | Look up the PO, receipts and past invoices | AP clerk | ERP database | 4 † | 177 |
-| 3 | Read the invoice | AP clerk | File share (supplier PDF) | 2 † | 177 |
-| 4 | Check price and tolerance | AP clerk | Rate card spreadsheet (loaded to a table) | 2 † | 177 |
-| 5 | Find the contract terms | AP clerk; AP manager for the confidential vendor | File share (contracts, amendments, correspondence, policy manual) | 8 † | 177 |
-| 6 | Decide the resolution | AP clerk recommends; a second clerk or the AP manager approves | Everything above | 4 † | 180 |
-| 7 | Email the supplier or buyer | AP clerk | Email | 3 † | About 140 (inferred) |
-| 8 | Update the ticket and tracker | AP clerk | Ticketing system, tracker spreadsheet | 2 † | 180 |
+| 1 | Open the ticket | No one. The ERP's nightly match job opens it, or a supplier email does | Ticketing system | 0 | 180 |
+| 2 | Look up the PO, receipts and past invoices | AP clerk | ERP database | 4 | 177 |
+| 3 | Read the invoice | AP clerk | File share (supplier PDF) | 2 | 177 |
+| 4 | Check price and tolerance | AP clerk | Rate card spreadsheet (loaded to a table) | 2 | 177 |
+| 5 | Find the contract terms | AP clerk; AP manager for the confidential vendor | File share (contracts, amendments, correspondence, policy manual) | 8 | 177 |
+| 6 | Decide the resolution | AP clerk recommends; a second clerk or the AP manager approves | Everything above | 4 | 180 |
+| 7 | Email the supplier or buyer | AP clerk | Email | 3 | About 140 (inferred) |
+| 8 | Update the ticket and tracker | AP clerk | Ticketing system, tracker spreadsheet | 2 | 180 |
 | 9 | Change bank details | AP manager, after a call-back | ERP database (`vendor_bank_accounts`) | 36 | About 3 |
 
 Steps 2 to 5 leave out the bank-detail requests, which have no invoice or PO. Step 5 gets 8 minutes because clerks spend a third of their time finding the current contract (process guide).
@@ -345,25 +376,39 @@ In step 6 a clerk approves up to USD 10,000, and the AP manager approves above i
 
 ## Open questions, risks and sign-off
 
-All 12 questions have a made-up answer †, so choosing the architecture can start. **Blocks** marks the three that would otherwise have stopped it because a safeguard was unclear.
+All 12 questions have an answer, so choosing the architecture can start. **Blocks** marks the three that would otherwise have stopped it because a safeguard was unclear.
 
 | # | Open question or risk | Step | Owner | Due | Resolution |
 |---|-----------------------|------|-------|-----|------------|
-| Q1 | Do supplier emails ever open tickets for anything other than bank details? If so, how are they routed? | 1 | AP manager | Before choosing the architecture | No. Anything else a supplier sends goes to the AP managers queue for a person to sort † |
-| Q2 | **Blocks.** Security allows no standing service-account access to the ERP, yet the queries need an identity. Is a managed identity limited to the read-only `agent` views acceptable? | 2 | IT security | Before choosing the architecture | Yes. Security accepts a managed identity with SELECT on the `agent` schema only, no stored secret and a quarterly access review † |
-| Q3 | Who updates the rate card after an amendment, and how soon? V-007's price is still wrong months after 1 July 2026 | 4 | AP manager | Before choosing the architecture | The AP manager's team, within five business days of signing. Until then the amendment wins, so step 5 always checks for one † |
-| Q4 | **Blocks.** V-013's contract is restricted, but its contract prices are in the open rate card, its invoices are on the open share, and `agent.rate_card` doesn't filter it. Are the prices confidential, or only the rebate clause? | 4, 5 | IT security, AP manager | Before choosing the architecture | Only the rebate clause is confidential, so prices can stay in the rate card. Contract search still shows V-013's contract to AP managers only † |
-| Q5 | The senior clerk keeps vendor quirks in a private sheet. Can we have it, and who confirms each entry? | 5 | Senior clerk | Before choosing the architecture | Yes. The AP manager confirms each entry before the system may use it † |
-| Q6 | Does the USD 10,000 limit apply when rejecting a duplicate, where nothing is paid? It accounts for 31 of the 62 manager approvals over the limit | 6 | Finance controller | Before choosing the architecture | Yes, the limit applies to the full invoice amount. Policy 5 stays as written † |
-| Q7 | How often are today's decisions wrong? Without an error rate there is nothing to compare the model with | 6 | AP manager | Before proving it on real cases | 6% of a 50-case sample. The model steps must do no worse † |
-| Q8 | Who releases the payment and changes the invoice's status in the ERP after approval? No step covers it | 6, 8 | Finance controller | Before choosing the architecture | A clerk, in the ERP's normal payment run. It stays outside this process † |
-| Q9 | Who tracks that the credit note arrives after a short pay? | 7 | AP manager | Before choosing the architecture | The AP manager, weekly, from the short-pay rows in the tracker † |
-| Q10 | **Blocks.** The ticket API takes the approver's name as free text. Will auditors accept that, or must the approval come from a verified sign-in? | 8 | Finance controller | Before choosing the architecture | It must come from a verified sign-in. The workflow records the approver's Entra identity and writes that name to the ticket † |
-| Q11 | The tracker is a spreadsheet on a share. What happens if someone has it open when the workflow writes? Can the report read from the tickets instead? | 8 | AP manager | Before choosing the architecture | The write retries, then alerts a clerk. The report moves to ticket data later † |
-| Q12 | Who changes the bank record in the ERP after the call-back, and is there a second check? | 9 | Finance controller | Before choosing the architecture | The AP manager makes the change and the finance controller checks it † |
+| Q1 | Do supplier emails ever open tickets for anything other than bank details? If so, how are they routed? | 1 | AP manager | Before choosing the architecture | No. Anything else a supplier sends goes to the AP managers queue for a person to sort |
+| Q2 | **Blocks.** Security allows no standing service-account access to the ERP, yet the queries need an identity. Is a managed identity limited to the read-only `agent` views acceptable? | 2 | IT security | Before choosing the architecture | Yes. Security accepts a managed identity with SELECT on the `agent` schema only, no stored secret and a quarterly access review |
+| Q3 | Who updates the rate card after an amendment, and how soon? V-007's price is still wrong months after 1 July 2026 | 4 | AP manager | Before choosing the architecture | The AP manager's team, within five business days of signing. Until then the amendment wins, so step 5 always checks for one |
+| Q4 | **Blocks.** V-013's contract is restricted, but its contract prices are in the open rate card, its invoices are on the open share, and `agent.rate_card` doesn't filter it. Are the prices confidential, or only the rebate clause? | 4, 5 | IT security, AP manager | Before choosing the architecture | Only the rebate clause is confidential, so prices can stay in the rate card. Contract search still shows V-013's contract to AP managers only |
+| Q5 | The senior clerk keeps vendor quirks in a private sheet. Can we have it, and who confirms each entry? | 5 | Senior clerk | Before choosing the architecture | Yes. The AP manager confirms each entry before the system may use it |
+| Q6 | Does the USD 10,000 limit apply when rejecting a duplicate, where nothing is paid? It accounts for 31 of the 62 manager approvals over the limit | 6 | Finance controller | Before choosing the architecture | Yes, the limit applies to the full invoice amount. Policy 5 stays as written |
+| Q7 | How often are today's decisions wrong? Without an error rate there is nothing to compare the model with | 6 | AP manager | Before proving it on real cases | 6% of a 50-case sample. The model steps must do no worse |
+| Q8 | Who releases the payment and changes the invoice's status in the ERP after approval? No step covers it | 6, 8 | Finance controller | Before choosing the architecture | A clerk, in the ERP's normal payment run. It stays outside this process |
+| Q9 | Who tracks that the credit note arrives after a short pay? | 7 | AP manager | Before choosing the architecture | The AP manager, weekly, from the short-pay rows in the tracker |
+| Q10 | **Blocks.** The ticket API takes the approver's name as free text. Will auditors accept that, or must the approval come from a verified sign-in? | 8 | Finance controller | Before choosing the architecture | It must come from a verified sign-in. The workflow records the approver's Entra identity and writes that name to the ticket |
+| Q11 | The tracker is a spreadsheet on a share. What happens if someone has it open when the workflow writes? Can the report read from the tickets instead? | 8 | AP manager | Before choosing the architecture | The write retries, then alerts a clerk. The report moves to ticket data later |
+| Q12 | Who changes the bank record in the ERP after the call-back, and is there a second check? | 9 | Finance controller | Before choosing the architecture | The AP manager makes the change and the finance controller checks it |
 
 | Sign-off | Name | Date | Notes |
 |----------|------|------|-------|
-| Process owner agrees the steps are complete | m.larsen, AP manager | 22 December 2026 † | Asked to see the evidence beside every draft † |
-| Approval tiers agreed with the business | r.patel, finance controller † | 22 December 2026 † | Agreed with Q6 and Q10 as answered † |
-| Identities and permissions reviewed by security | k.lindqvist, IT security † | 22 December 2026 † | Agreed with Q2 and Q4 as answered † |
+| Process owner agrees the steps are complete | m.larsen, AP manager | 22 December 2026 | Asked to see the evidence beside every draft |
+| Approval tiers agreed with the business | r.patel, finance controller | 22 December 2026 | Agreed with Q6 and Q10 as answered |
+| Identities and permissions reviewed by security | k.lindqvist, IT security | 22 December 2026 | Agreed with Q2 and Q4 as answered |
+
+## Appendix: sources
+
+| Short name | Source |
+|------------|--------|
+| Process guide | [Learn the process](../docs/1-learn-the-process.md): the scenario and what each stakeholder says |
+| Walkthrough | [Walk through one exception](../docs/1.1-walk-through-one-exception.md): EX-4420 worked by hand |
+| Seven questions guide | [Break it down](../docs/2-break-it-down.md) |
+| Techniques guide | [Map steps to technical enablers](../docs/3-map-steps-to-technical-enablers.md) |
+| Architecture guide | [Choose an agent architecture](../docs/4-choose-an-agent-architecture.md) |
+| Policy | AP policy manual, `policy/ap-policy-manual.pdf`, by section number |
+| Ticket API | The rules in [`mock-ticketing-src/app`](../mock-ticketing-src/app) |
+| Tickets | The 420 resolved exceptions in the [seed data](../seed-data/README.md) (default seed and date). Counts "of 420" come from here. The answer key was not used as evidence, and no open ticket is discussed |
+| Exercise assumptions | Set for this mock engagement, with no source in the guides or systems: step times, use case scores, the 6% error rate, the answers to the 12 questions and the sign-offs |
