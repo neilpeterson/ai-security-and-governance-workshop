@@ -155,11 +155,11 @@ The two judgment points. Output: `build/agents/`
 
 Routing, approvals and the only path to writes. Output: `build/workflow/`
 
-- [ ] Build the graph workflow in Agent Framework: trigger, load and extract, variance in code, route, investigator, resolver, approval, write.
-- [ ] Send bank-detail requests to the manager for a call-back, never to automation.
+- [x] Build the graph workflow in Agent Framework: trigger, load and extract, variance in code, route, investigator, resolver, approval, write.
+- [x] Send bank-detail requests to the manager for a call-back, never to automation.
 - [ ] Build the Logic App that posts a Teams adaptive card to the clerk, or the manager over USD 10,000, and calls back with the decision.
 - [ ] Add checkpointing and an approval timeout. Show a pending approval surviving a restart.
-- [ ] Record who approved and when on the ticket.
+- [x] Record who approved and when on the ticket.
 - [ ] Run all five traps end to end.
 
 ### 2.8 Memory for vendor quirks

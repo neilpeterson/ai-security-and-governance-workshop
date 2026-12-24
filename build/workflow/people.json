@@ -1,0 +1,7 @@
+{
+  "a.rivera@northwindtraders.example": {"name": "a.rivera", "role": "ap_clerk"},
+  "b.chen@northwindtraders.example": {"name": "b.chen", "role": "ap_clerk"},
+  "c.okafor@northwindtraders.example": {"name": "c.okafor", "role": "ap_clerk"},
+  "d.novak@northwindtraders.example": {"name": "d.novak", "role": "ap_clerk"},
+  "m.larsen@northwindtraders.example": {"name": "m.larsen", "role": "ap_manager"}
+}

@@ -3,8 +3,9 @@
 -- views and grants nothing on the tables behind them.
 IF SCHEMA_ID('agent') IS NULL EXEC('CREATE SCHEMA agent AUTHORIZATION dbo');
 GO
+-- The email is for the workflow's write step: it is the only address a supplier email may go to.
 CREATE OR ALTER VIEW agent.vendors AS
-SELECT vendor_id, name, is_confidential
+SELECT vendor_id, name, email, is_confidential
 FROM dbo.vendors;
 GO
 CREATE OR ALTER VIEW agent.po_summary AS
