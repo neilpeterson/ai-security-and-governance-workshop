@@ -1,15 +1,15 @@
 # Break it down findings
 
-Template for stage 3 of the FDE Playbook, Break it down. Use it on any engagement: it turns what you learned in stage 2 into one decision per step, a technique, an approval tier and the controls it needs. The step table it produces is the input to stage 4, Choose the architecture.
+Template for the Break it down part of the FDE Playbook. Use it on any engagement: it turns what you learned about the work into one decision per step, a technique, an approval tier and the controls it needs. The step table it produces is what you use next to choose the architecture.
 
 ## How to use this template
 
 1. Copy this file into the engagement's folder and fill in the engagement details.
 2. List every step of the process in the step inventory, in the order the work happens today.
 3. Fill in one step findings block per step; copy the block for each extra step. Answer the seven questions with what you saw or were told, and note who told you.
-4. Use the [answer key](#answer-key-the-seven-questions) to pick the answer that fits, then record the technique, approval tier and a one-sentence reason.
+4. Use the [answer key](#answer-key-the-seven-questions) to pick the answer that fits, then record the action, technique, approval tier and a one-sentence reason. The action names what does the work, such as a query, a code function or an LLM. Always name the LLM if there is one: a technique such as document extraction can run with or without it.
 5. Answer the path question for the process as a whole, then fill in the step table and the model split.
-6. Log anything you could not answer under open questions, with an owner, before stage 4.
+6. Log anything you could not answer under open questions, with an owner, before you choose the architecture.
 
 ## Engagement details
 
@@ -20,8 +20,8 @@ Template for stage 3 of the FDE Playbook, Break it down. Use it on any engagemen
 | Process owner | |
 | FDE | |
 | Date | |
-| Stage 1 scores (impact, feasibility, desirability) | |
-| Stage 2 sources (interviews, walkthroughs, documents) | |
+| Use case scores (impact, feasibility, desirability) | |
+| Sources from learning the work (interviews, walkthroughs, documents) | |
 | Baseline (volume, handling time, error rate) | |
 | Hard constraints (approval thresholds, never-automate rules, segregation of duties) | |
 
@@ -60,6 +60,7 @@ One block per step. Each answer settles one design decision.
 
 | Decision | Entry |
 |----------|-------|
+| Action: what does the work | |
 | Technique | |
 | Approval tier | |
 | Reason, in one sentence | |
@@ -78,22 +79,23 @@ Ask question 7 of the whole process too. The answer decides what controls the se
 | Can cases be classified into a few known types? | | |
 | Where does one person hand off to another? | | |
 
-## Step table for stage 4
+## Step table
 
-The output of stage 3. Fill it from the step findings, one row per step, and take it into Choose the architecture.
+The main output of this template. Fill it from the step findings, one row per step of the process, and use it next to choose the architecture.
 
-| # | Step | Kind of work | Technique | Approval tier | Model use | Reason |
-|---|------|--------------|-----------|---------------|-----------|--------|
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
-| 4 | | | | | | |
-| 5 | | | | | | |
+| # | Step | Kind of work | Action | Technique | Approval tier | Model use | Reason |
+|---|------|--------------|--------|-----------|---------------|-----------|--------|
+| 1 | | | | | | | |
+| 2 | | | | | | | |
+| 3 | | | | | | | |
+| 4 | | | | | | | |
+| 5 | | | | | | | |
 
 Use these values in the table:
 
 | Column | Choices |
 |--------|---------|
+| Action | Trigger · Query · Code function · Search · LLM (one model call) · LLM agent (a model that chooses its own tool calls) · Person. Join them with + when a step needs more than one, in the order they run |
 | Technique | Trigger, no AI · Query or API call, no AI · Code, no AI · Write tool, no AI · Document extraction · RAG with citations · Model drafts a judgment · Model drafts a message · Not automated |
 | Approval tier | None · Read-only · Automatic, logged · Person approves first · Never automated |
 | Model use | Needs a model to think · Benefits from a model · No model · Person only |
@@ -106,7 +108,7 @@ Use these values in the table:
 
 ## Open questions, risks and sign-off
 
-Close or assign every open question before stage 4. An unclear safeguard is a reason to stop, as in stage 1.
+Close or assign every open question before you choose the architecture. An unclear safeguard is a reason to stop, as it was when you qualified the use case.
 
 | Open question or risk | Step | Owner | Due | Resolution |
 |-----------------------|------|-------|-----|------------|
@@ -131,7 +133,7 @@ Decides whether the step needs a model at all.
 | If the step is | Then use |
 |----------------|----------|
 | An event that starts the process | A trigger; no model |
-| Lookup of a value | A query, script or API call; no model |
+| Lookup of a value | A query, code function or API call; no model |
 | Calculation | Code; no model |
 | Extraction from messy documents | A model or document-extraction service that returns named fields |
 | Judgment | A model that drafts a recommendation with its evidence |
@@ -154,7 +156,7 @@ Decides how the step gets its data.
 
 | If the input is | Then |
 |-----------------|------|
-| Structured: rows and columns, even in a spreadsheet | Query it with SQL, a script or an API call |
+| Structured: rows and columns, even in a spreadsheet | Query it with SQL, a code function or an API call |
 | Unstructured, and you already have the document | Extract the fields you need from it |
 | Unstructured, and the answer could be in any of many documents | Search them with retrieval-augmented generation (RAG) and return citations |
 
