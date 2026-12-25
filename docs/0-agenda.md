@@ -38,7 +38,7 @@ These modules have tasks but no numbered guide yet:
 
 ## Part 2: Agent
 
-Module 2.1, Northwind's systems, is in place: follow [Get started](../README.md#get-started) to deploy them. The rest is planned. Until the guide is written, use the [Build Guide](https://claude.ai/artifact/WNX5gqMHc2sdMu5ssf4Xxn).
+Module 2.1, Northwind's systems, is in place: follow [Get started](../README.md#get-started) to deploy them. The [exception workflow](../build/workflow/README.md) from module 2.7 runs locally. The rest is planned. Until the guide is written, use the [Build Guide](https://claude.ai/artifact/WNX5gqMHc2sdMu5ssf4Xxn).
 
 | Guide | Covers | Status |
 |-------|--------|--------|

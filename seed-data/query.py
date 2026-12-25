@@ -14,7 +14,7 @@ from northwind.model import Estate, build
 PO = ["po_number", "vendor_id", "order_date", "status"]
 LINE = ["line_no", "item_code", "description", "qty_ordered", "unit_price"]
 VIEWS = {
-    "vendors": ["vendor_id", "name", "is_confidential"],
+    "vendors": ["vendor_id", "name", "email", "is_confidential"],
     "po_summary": PO + LINE,
     "receipts": ["receipt_number", "po_number", "line_no", "item_code", "qty_received", "received_on"],
     "invoice_history": ["invoice_number", "vendor_id", "po_number", "receipt_number", "invoice_date",

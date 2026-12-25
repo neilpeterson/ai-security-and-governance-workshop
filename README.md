@@ -14,7 +14,8 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 |------|--------|
 | Process discovery: learn the process, break it down, choose an architecture | Guides ready |
 | Mock customer systems on Azure, with generated data | Ready to deploy |
-| Build, secure and govern the agent | Guides to come; tasks are in [TASKS.md](TASKS.md) |
+| Build the agent: the exception workflow | Runs locally; [see its README](build/workflow/README.md) |
+| Guides for building, securing and governing the agent | To come; tasks are in [TASKS.md](TASKS.md) |
 
 ## What's in the repo
 
@@ -24,6 +25,7 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 | [northwind-example/](northwind-example/northwind-invoice-exceptions.md) | The worked example: findings for Northwind, and how to simulate the process [locally](northwind-example/simulate-locally.md) or [on Azure](northwind-example/simulate-on-azure.md) |
 | [docs/review/](docs/review/) | Material still being sorted |
 | [TASKS.md](TASKS.md) | Task list for every module |
+| [build/workflow/](build/workflow/README.md) | The invoice exception workflow |
 | [seed-data/](seed-data/README.md) | Database schema, data generator and loader |
 | [mock-ticketing-src/](mock-ticketing-src/README.md) | The ticketing API |
 | [bicep-deployments/](bicep-deployments/) | Azure templates and the deployment script |

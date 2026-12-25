@@ -224,3 +224,6 @@ __marimo__/
 # Northwind mock estate (generated)
 seed-data/out/
 *.db
+
+# Workflow run state (drafts awaiting approval)
+build/workflow/state/
