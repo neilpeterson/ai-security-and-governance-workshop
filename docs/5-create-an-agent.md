@@ -91,11 +91,11 @@ Three rules to carry to any process:
 
 Start with one deployment for both model steps. Try a second model only when you have scores to compare.
 
-You need Azure CLI 2.80 or later, and either Owner on the subscription or the rights to create resources and assign roles. East US 2 and Sweden Central both offer Content Understanding and hosted agents. Choose a name that is unique across Azure:
+You need Azure CLI 2.80 or later, and either Owner on the subscription or the rights to create resources and assign roles. The commands use Sweden Central, which offers every service here. In December 2026, East US 2 was not accepting new search services on dedicated tiers such as Basic. Choose a name that is unique across Azure:
 
 ```bash
 PLATFORM=rg-agent-platform
-LOCATION=eastus2
+LOCATION=swedencentral
 FOUNDRY=<unique-name>
 MODEL=gpt-5.2
 ME=$(az ad signed-in-user show --query id --output tsv)
