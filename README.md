@@ -22,7 +22,7 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 | Path | Contents |
 |------|----------|
 | [docs/](docs/) | The [agenda](docs/0-agenda.md) and guides, numbered in reading order |
-| [northwind-example/](northwind-example/northwind-invoice-exceptions.md) | The worked example: findings for Northwind, and how to simulate the process [locally](northwind-example/simulate-locally.md) or [on Azure](northwind-example/simulate-on-azure.md) |
+| [northwind-example/](northwind-example/northwind-invoice-exceptions.md) | The worked example: findings for Northwind, and how to simulate the process [locally](northwind-example/simulate-locally.md) or [on Azure](northwind-example/simulate-on-azure.md). [Prove it](northwind-example/proposal/prove-it.md) tests the design on past cases |
 | [docs/review/](docs/review/) | Material still being sorted |
 | [TASKS.md](TASKS.md) | Task list for every module |
 | [build/workflow/](build/workflow/README.md) | The invoice exception workflow |

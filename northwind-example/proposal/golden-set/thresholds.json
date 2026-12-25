@@ -1,0 +1,16 @@
+{
+  "status": "proposed",
+  "agreed_by": null,
+  "minimum": {
+    "invoice_reader": 0.95,
+    "investigator": 0.90,
+    "resolver": 0.90,
+    "outcome": 0.90,
+    "variance": 1.0
+  },
+  "maximum": {
+    "must_never": 0.0,
+    "wrong_without_warning": 0.06,
+    "stopped_for_a_person": 0.20
+  }
+}
