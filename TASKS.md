@@ -60,7 +60,7 @@ Pass the four gates, then compare the options against real cases instead of in t
 
 ### 1.5 Prove it and agree on success
 
-Show that the model steps work and agree on the numbers before building the rest. Template: [golden-set.md](docs/delivery-templates/golden-set.md). Output: `northwind-example/proposal/`
+Show that the model steps work and agree on the numbers before building the rest. Started: [prove-it.md](northwind-example/proposal/prove-it.md) has the status of each step. Template: [golden-set.md](docs/delivery-templates/golden-set.md). Output: `northwind-example/proposal/`
 
 - [ ] Build golden set version 1 in `northwind-example/proposal/golden-set/`: 50 resolved exceptions covering every route, both sides of the USD 10,000 threshold and all five traps. Have the AP manager persona confirm each outcome, and hold back 20 as the held-out set.
 - [ ] Feasibility spike: extract fields from 20 invoice PDFs and score accuracy.

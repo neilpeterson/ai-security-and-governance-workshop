@@ -32,7 +32,7 @@ These modules have tasks but no numbered guide yet:
 
 | Module | What you learn | Output |
 |--------|----------------|--------|
-| 1.5 Prove it and agree on success | Feasibility spikes, the golden set, acceptance thresholds, proposal | Golden set, decision record, proposal |
+| 1.5 Prove it and agree on success | Feasibility spikes, the golden set, acceptance thresholds, proposal | Golden set, decision record, proposal. [Started for Northwind](../northwind-example/proposal/prove-it.md) |
 | 1.6 Earn autonomy, run and retire | Shadow to approval mode, who can suspend the agent, retirement | Operating plan |
 | 1.7 Practice on other processes | Two more processes and pushback drills | Practice runs and drill answers |
 

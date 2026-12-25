@@ -57,6 +57,10 @@ Each part switches to Azure when you set its variables. You can start with the m
 - If the estate was deployed before this workflow existed, run `deploy.sh` again. It adds the vendor email to the `agent.vendors` view and leaves your data alone.
 - With SQL or the file share on Azure, `--as` is refused. The approver is whoever is signed in with `az login`, looked up in [people.json](people.json).
 
+## Score it against the golden set
+
+`python -m golden_set run` puts past cases through the workflow, up to the approval, and scores the invoice reader, the investigator and the resolver separately. It uses whichever parts you have switched to Azure, and it can't write to Northwind's systems. [Prove the Northwind design](../../northwind-example/proposal/prove-it.md) explains the cases, the thresholds and the order to run things in.
+
 ## Where each control lives
 
 | Control | How it is enforced |
