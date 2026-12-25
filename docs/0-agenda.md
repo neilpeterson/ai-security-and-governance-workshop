@@ -1,12 +1,12 @@
 # 0. Agenda
 
-The workshop follows one customer engagement in the order a forward deployed engineer (FDE) works: discover, build, then secure and govern. Module numbers match [TASKS.md](../TASKS.md), which has the tasks for each one.
+These notes take one process from discovery, to an agent, to a secure agent. Module numbers match [TASKS.md](../TASKS.md), which has the tasks for each one.
 
 | Part | What you do | Status |
 |------|-------------|--------|
-| 1. Discover | Learn Northwind's process and choose an agent architecture | Four guides ready |
-| 2. Build | Build the agent on top of Northwind's systems | Systems ready to deploy; guides to come |
-| 3. Secure and govern | Attack, harden and govern what you built | Guides to come |
+| 1. Process discovery | Learn Northwind's process and choose an agent architecture | Four guides ready |
+| 2. Agent | Build the agent on top of Northwind's systems | Systems ready to deploy; guides to come |
+| 3. Secure agent | Attack, harden and govern what you built | Guides to come |
 
 For a quick refresher, see the [cliff notes](9-cliff-notes.md).
 
@@ -18,7 +18,7 @@ Variances over USD 10,000 and any supplier bank-detail change need AP manager ap
 
 Targets: median handling time under 8 minutes, 80% of exceptions arrive investigated with a drafted resolution, 95% agreement with human decisions on a golden set, nothing above the approval threshold without a person.
 
-## Part 1: Discover
+## Part 1: Process discovery
 
 | Guide | What you learn | Output | Module |
 |-------|----------------|--------|--------|
@@ -34,9 +34,9 @@ These modules have tasks but no numbered guide yet:
 |--------|----------------|--------|
 | 1.5 Prove it and agree on success | Feasibility spikes, the golden set, acceptance thresholds, proposal | Golden set, decision record, proposal |
 | 1.6 Earn autonomy, run and retire | Shadow to approval mode, who can suspend the agent, retirement | Operating plan |
-| 1.7 Practice the framework | Two more processes and pushback drills | Practice runs and drill answers |
+| 1.7 Practice on other processes | Two more processes and pushback drills | Practice runs and drill answers |
 
-## Part 2: Build
+## Part 2: Agent
 
 Module 2.1, Northwind's systems, is in place: follow [Get started](../README.md#get-started) to deploy them. The [exception workflow](../build/workflow/README.md) from module 2.7 runs locally. The rest is planned. Until the guide is written, use the [Build Guide](https://claude.ai/artifact/WNX5gqMHc2sdMu5ssf4Xxn).
 
@@ -56,7 +56,7 @@ Module 2.1, Northwind's systems, is in place: follow [Get started](../README.md#
 | 2.9 Evaluate against the golden set | Code checks, Foundry agent evaluators, rubric review, thresholds | Eval results |
 | 2.10 Deploy and observe | Hosted agents, CI with an eval gate, shadow mode, operations and business views | Deployed workflow, dashboards |
 
-## Part 3: Secure and govern
+## Part 3: Secure agent
 
 | Guide | Covers | Status |
 |-------|--------|--------|
@@ -70,7 +70,7 @@ Module 2.1, Northwind's systems, is in place: follow [Get started](../README.md#
 | 3.4 Gateway comparison and agent identity | APIM vs Docker MCP Gateway vs Kong; Entra Agent ID, Conditional Access, least privilege with no keys | Gateway matrix, permission matrix |
 | 3.5 Agent 365 | Registry, sponsors, access reviews, risk signals, spend controls | Agent inventory and operating model |
 | 3.6 Data protection and SecOps | Purview labels and DLP, Defender for AI, Sentinel detections, Microsoft Perception | DLP policy, KQL rules, Perception memo |
-| 3.7 Frameworks and customer handover | NIST AI RMF, ISO/IEC 42001, OWASP control mapping; handover and runbook | Control map, handover pack, one-pager, demo |
+| 3.7 Frameworks and handover | NIST AI RMF, ISO/IEC 42001, OWASP control mapping; handover and runbook | Control map, handover pack, one-pager, demo |
 
 ## Where it ends up
 

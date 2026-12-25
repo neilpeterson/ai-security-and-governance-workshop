@@ -1,32 +1,32 @@
 # Golden set
 
-Template for the golden set, an output of stage 5 of the FDE Playbook, Prove it. A golden set is a collection of real past cases, each with the outcome a qualified person agrees is correct. It is the dataset every evaluation runs against: the feasibility spikes and acceptance thresholds in stage 5, the release gate in CI, the evidence for autonomy in stage 6 and the regression runs in stage 7.
+Template for the golden set, an output of proving the design, the step after you choose an architecture. A golden set is a collection of real past cases, each with the outcome a qualified person agrees is correct. It is the dataset every evaluation runs against: the feasibility spikes and acceptance thresholds you set when you prove it, the release gate in CI, the evidence for autonomy and the regression runs in production.
 
-Start collecting in stage 2 and freeze version 1 in stage 5. A set assembled at build time tends to hold only the cases that are easy to find, and the thresholds agreed with the business then rest on data nobody checked.
+Start collecting while you learn the work, and freeze version 1 when you prove the design. A set assembled at build time tends to hold only the cases that are easy to find, and the thresholds agreed with the business then rest on data nobody checked.
 
-| Stage | What happens to the golden set |
+| When | What happens to the golden set |
 |-------|--------------------------------|
-| 2. Learn the work | Every case you work by hand, and every case a stakeholder walks you through, becomes a candidate with its real outcome |
-| 3. Break it down | Edge cases found for each step are added as candidates, so every step has cases that test it |
-| 4. Choose the architecture | Candidates are the real cases the options are tested against |
-| 5. Prove it | Label, review and freeze version 1. Thresholds are agreed against it |
-| 6. Earn autonomy | Every human override is added. Each category needs its own cases before it can become automatic |
-| 7. Run, review and retire | Add production failures and new case types. Rerun after any change to the model, prompt, tools or data |
+| Learn the work | Every case you work by hand, and every case a stakeholder walks you through, becomes a candidate with its real outcome |
+| Break it down | Edge cases found for each step are added as candidates, so every step has cases that test it |
+| Choose the architecture | Candidates are the real cases the options are tested against |
+| Prove it | Label, review and freeze version 1. Thresholds are agreed against it |
+| Earn autonomy | Every human override is added. Each category needs its own cases before it can become automatic |
+| Run, review and retire | Add production failures and new case types. Rerun after any change to the model, prompt, tools or data |
 
 ## How to use this template
 
-1. Copy this file into the engagement's folder and fill in the engagement details.
-2. In stage 2, add a row to the case register for each case you work or hear about, with its source and real outcome. Don't filter yet.
-3. In stage 3, check the coverage plan against the step table and add cases for any step or route with none.
-4. In stage 5, have a qualified person confirm the expected outcome of every case. Drop or relabel any case where people disagree, and note why.
+1. Copy this file into the project's folder and fill in the project details.
+2. While you learn the work, add a row to the case register for each case you work or hear about, with its source and real outcome. Don't filter yet.
+3. While you break it down, check the coverage plan against the step table and add cases for any step or route with none.
+4. When you prove it, have a qualified person confirm the expected outcome of every case. Drop or relabel any case where people disagree, and note why.
 5. Split the cases into a development set and a held-out set, record the version, and get sign-off.
 6. Store the cases themselves (inputs, documents, expected outputs) in a file format your evaluation tools can read, such as JSONL. This template is the register and the rules, not the data.
 
-## Engagement details
+## Project details
 
 | Field | Entry |
 |-------|-------|
-| Customer | |
+| Organization | |
 | Process | |
 | Process owner | |
 | Who may confirm an expected outcome | |
@@ -41,7 +41,7 @@ One record per case. A case is only golden when its expected outcome has been co
 | Field | Entry |
 |-------|-------|
 | Case ID | Stable ID that never changes, such as the source ticket number |
-| Source | Hand-worked in stage 2, stakeholder walkthrough, historical record, edge case from stage 3, human override, production incident, synthetic |
+| Source | Hand-worked while learning the work, stakeholder walkthrough, historical record, edge case from breaking it down, human override, production incident, synthetic |
 | Inputs | Everything the system would receive: the ticket, documents, records it would look up |
 | Route or category | Which path the case takes, from the step table |
 | Expected outcome | The final decision or action, such as the resolution and its reason |
@@ -87,7 +87,7 @@ A golden set that holds only routine cases will pass a system that fails on the 
 
 ## Acceptance thresholds
 
-Agree these with the process owner in stage 5, on this version of the golden set.
+Agree these with the process owner when you prove it, on this version of the golden set.
 
 | Measure | Threshold | Applies to | Agreed by |
 |---------|-----------|------------|-----------|
@@ -100,7 +100,7 @@ Agree these with the process owner in stage 5, on this version of the golden set
 
 | Version | Date | Cases added, removed or relabeled | Why | Approved by |
 |---------|------|-----------------------------------|-----|-------------|
-| 1 | | | Frozen at the end of stage 5 | |
+| 1 | | | Frozen at the end of Prove it | |
 | | | | | |
 
 ## Sign-off

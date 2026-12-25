@@ -1,14 +1,18 @@
-# FDE Agent Workshop
+# From Manual Process to Secure Agent
 
-A hands-on workshop that follows one mock customer engagement, from a manual business process to a secured and governed AI agent on the Microsoft stack. It is written for forward deployed engineers (FDEs): people who learn how a customer works, then build AI systems that do the work with them.
+Notes and a working simulation of taking one manual business process through three stages, on the Microsoft stack:
+
+1. **Process discovery:** learn how the work is done today, break it down and choose an architecture.
+2. **Agent:** build the agent that does the work with people.
+3. **Secure agent:** attack it, harden it and govern it.
 
 ## Scope
 
-The customer is Northwind Traders, a fictional distributor. About 15% of its 1,200 monthly supplier invoices fail to match their purchase order and goods receipt, and clerks resolve each one by hand. You play the FDE who learns that process and designs an agent for it.
+The process belongs to Northwind Traders, a fictional distributor. About 15% of its 1,200 monthly supplier invoices fail to match their purchase order and goods receipt, and clerks resolve each one by hand. These notes learn that process, then design an agent for it.
 
 | Area | Status |
 |------|--------|
-| Discover: learn the process, break it down, choose an architecture | Guides ready |
+| Process discovery: learn the process, break it down, choose an architecture | Guides ready |
 | Mock customer systems on Azure, with generated data | Ready to deploy |
 | Build the agent: the exception workflow | Runs locally; [see its README](build/workflow/README.md) |
 | Guides for building, securing and governing the agent | To come; tasks are in [TASKS.md](TASKS.md) |
@@ -18,6 +22,7 @@ The customer is Northwind Traders, a fictional distributor. About 15% of its 1,2
 | Path | Contents |
 |------|----------|
 | [docs/](docs/) | The [agenda](docs/0-agenda.md) and guides, numbered in reading order |
+| [northwind-example/](northwind-example/northwind-invoice-exceptions.md) | The worked example: findings for Northwind, and how to simulate the process [locally](northwind-example/simulate-locally.md) or [on Azure](northwind-example/simulate-on-azure.md) |
 | [docs/review/](docs/review/) | Material still being sorted |
 | [TASKS.md](TASKS.md) | Task list for every module |
 | [build/workflow/](build/workflow/README.md) | The invoice exception workflow |
@@ -58,7 +63,7 @@ Good to know:
 
 ### 2. Work through the guides
 
-The [agenda](docs/0-agenda.md) shows the whole workshop and what is ready so far.
+The [agenda](docs/0-agenda.md) shows all three stages and what is ready so far.
 
 1. [Learn the process](docs/1-learn-the-process.md), then [walk through one exception](docs/1.1-walk-through-one-exception.md)
 2. [Break it down](docs/2-break-it-down.md)
@@ -67,4 +72,4 @@ The [agenda](docs/0-agenda.md) shows the whole workshop and what is ready so far
 
 The [cliff notes](docs/9-cliff-notes.md) are a short summary.
 
-Explore the deployed systems as you would a new customer's. Leave `seed-data/out/answer_key/` closed, if you have generated it: it holds the right answer for every exception.
+Explore the deployed systems as if you were seeing them for the first time. Leave `seed-data/out/answer_key/` closed, if you have generated it: it holds the right answer for every exception.
