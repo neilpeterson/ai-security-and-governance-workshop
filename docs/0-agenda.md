@@ -5,7 +5,7 @@ These notes take one process from discovery, to an agent, to a secure agent. Mod
 | Part | What you do | Status |
 |------|-------------|--------|
 | 1. Process discovery | Learn Northwind's process and choose an agent architecture | Four guides ready |
-| 2. Agent | Build the agent on top of Northwind's systems | Systems ready to deploy; guides to come |
+| 2. Agent | Build the agent on top of Northwind's systems | Guide ready; Azure steps not yet run |
 | 3. Secure agent | Attack, harden and govern what you built | Guides to come |
 
 For a quick refresher, see the [cliff notes](9-cliff-notes.md).
@@ -38,11 +38,11 @@ These modules have tasks but no numbered guide yet:
 
 ## Part 2: Agent
 
-Module 2.1, Northwind's systems, is in place: follow [Get started](../README.md#get-started) to deploy them. The [exception workflow](../build/workflow/README.md) from module 2.7 runs locally. The rest is planned. Until the guide is written, use the [Build Guide](https://claude.ai/artifact/WNX5gqMHc2sdMu5ssf4Xxn).
+Module 2.1, Northwind's systems, is in place: follow [Get started](../README.md#get-started) to deploy them. The [exception workflow](../build/workflow/README.md) from module 2.7 runs locally. Guide 5 builds up that workflow and connects it to Azure. Hosting is designed but not built.
 
 | Guide | Covers | Status |
 |-------|--------|--------|
-| 5. Create an agent | Modules 2.2 to 2.10 | To come |
+| [5. Create an agent](5-create-an-agent.md) | Modules 2.2 to 2.7, 2.9 and 2.10 | Ready |
 
 | Module | What you learn | Output |
 |--------|----------------|--------|

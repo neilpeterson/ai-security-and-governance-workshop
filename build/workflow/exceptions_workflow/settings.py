@@ -47,6 +47,12 @@ def content_understanding():
                                       os.environ.get("INVOICE_ANALYZER", "northwindInvoice"), _credential())
 
 
+def create_index() -> int:
+    from .azure import create_contract_index
+
+    return create_contract_index(os.environ["SEARCH_ENDPOINT"], os.environ["SEARCH_INDEX"], _credential(), data_folder())
+
+
 def model_client():
     from .agents import STEP_LIMITS
 

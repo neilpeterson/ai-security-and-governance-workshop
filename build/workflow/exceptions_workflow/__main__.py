@@ -8,6 +8,7 @@
     python -m exceptions_workflow decline EX-4420 --as NAME --note "..."
     python -m exceptions_workflow retry EX-4420      continue a run that failed or was interrupted
     python -m exceptions_workflow create-analyzer    set up the Content Understanding analyzer
+    python -m exceptions_workflow create-index       load the contracts and policy into Azure AI Search
 """
 
 import argparse
@@ -57,6 +58,7 @@ async def main() -> int:
     start.add_argument("--next", type=int, default=0)
     commands.add_parser("pending")
     commands.add_parser("create-analyzer")
+    commands.add_parser("create-index")
     commands.add_parser("retry").add_argument("ticket")
     for name in ("show", "approve", "decline"):
         command = commands.add_parser(name)
@@ -68,6 +70,9 @@ async def main() -> int:
 
     if args.command == "create-analyzer":
         settings.content_understanding().create_analyzer()
+        return 0
+    if args.command == "create-index":
+        print(f"{settings.create_index()} clauses indexed")
         return 0
     parts = settings.parts()
     async with httpx.AsyncClient(base_url=os.environ.get("TICKET_API", "http://localhost:8080"), timeout=60) as http:

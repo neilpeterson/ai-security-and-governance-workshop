@@ -15,7 +15,8 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 | Process discovery: learn the process, break it down, choose an architecture | Guides ready |
 | Mock customer systems on Azure, with generated data | Ready to deploy |
 | Build the agent: the exception workflow | Runs locally; [see its README](build/workflow/README.md) |
-| Guides for building, securing and governing the agent | To come; tasks are in [TASKS.md](TASKS.md) |
+| [Guide to building the agent](docs/5-create-an-agent.md) | Ready; Azure steps not yet run |
+| Guides for securing and governing the agent | To come; tasks are in [TASKS.md](TASKS.md) |
 
 ## What's in the repo
 
@@ -69,6 +70,7 @@ The [agenda](docs/0-agenda.md) shows all three stages and what is ready so far.
 2. [Break it down](docs/2-break-it-down.md)
 3. [Map steps to technical enablers](docs/3-map-steps-to-technical-enablers.md)
 4. [Choose an agent architecture](docs/4-choose-an-agent-architecture.md)
+5. [Create an agent](docs/5-create-an-agent.md)
 
 The [cliff notes](docs/9-cliff-notes.md) are a short summary.
 
