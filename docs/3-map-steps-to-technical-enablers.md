@@ -14,7 +14,7 @@ Use the answers to the [seven questions](2-break-it-down.md) to pick a technique
 | Update ticket and tracker | Ticketing system, spreadsheet | Action | Write tools | Automatic, logged |
 | Change bank details | ERP database | Action | Not automated | Never |
 
-Only two of the nine steps need a model to think: the decision and the email. Two more benefit from one (extraction and contract search), and five need none. That split is common, so show it early to any customer who expects "an AI agent" to do the whole job.
+Only two of the nine steps need a model to think: the decision and the email. Two more benefit from one (extraction and contract search), and five need none. That split is common, so show it early to anyone who expects "an AI agent" to do the whole job.
 
 ## Why each step landed where it did
 

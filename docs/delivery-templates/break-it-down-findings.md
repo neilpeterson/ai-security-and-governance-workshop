@@ -1,24 +1,24 @@
 # Break it down findings
 
-Template for the Break it down part of the FDE Playbook. Use it on any engagement: it turns what you learned about the work into one decision per step, a technique, an approval tier and the controls it needs. The step table it produces is what you use next to choose the architecture.
+Template for the Break it down part of process discovery. Use it on any process: it turns what you learned about the work into one decision per step, a technique, an approval tier and the controls it needs. The step table it produces is what you use next to choose the architecture.
 
 ## How to use this template
 
-1. Copy this file into the engagement's folder and fill in the engagement details.
+1. Copy this file into the project's folder and fill in the project details.
 2. List every step of the process in the step inventory, in the order the work happens today.
 3. Fill in one step findings block per step; copy the block for each extra step. Answer the seven questions with what you saw or were told, and note who told you.
 4. Use the [answer key](#answer-key-the-seven-questions) to pick the answer that fits, then record the action, technique, approval tier and a one-sentence reason. The action names what does the work, such as a query, a code function or an LLM. Always name the LLM if there is one: a technique such as document extraction can run with or without it.
 5. Answer the path question for the process as a whole, then fill in the step table and the model split.
 6. Log anything you could not answer under open questions, with an owner, before you choose the architecture.
 
-## Engagement details
+## Project details
 
 | Field | Entry |
 |-------|-------|
-| Customer | |
+| Organization | |
 | Process being broken down | |
 | Process owner | |
-| FDE | |
+| Prepared by | |
 | Date | |
 | Use case scores (impact, feasibility, desirability) | |
 | Sources from learning the work (interviews, walkthroughs, documents) | |

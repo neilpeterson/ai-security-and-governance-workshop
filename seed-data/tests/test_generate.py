@@ -13,6 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from generate import generate
+from query import VIEWS, connect
 from northwind.model import INJECTION_TEXT, INJECTION_VENDOR
 
 
@@ -119,6 +120,15 @@ class EstateTests(unittest.TestCase):
             with zipfile.ZipFile(self.out / "ap-share" / name) as z:
                 sheet = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
             self.assertEqual(rows + 1, len(sheet.findall(".//{*}row")))
+
+    def test_local_views_only_use_columns_the_azure_views_have(self):
+        sql = (Path(__file__).parents[1] / "sql" / "02_agent_views.sql").read_text()
+        db = connect(self.est)
+        for view, columns in VIEWS.items():
+            select = sql.split(f"VIEW agent.{view} AS")[1].split("FROM")[0].replace("SELECT", "")
+            azure = [c.strip().split(".")[-1] for c in select.split(",")]
+            self.assertLessEqual(set(columns), set(azure))
+            self.assertTrue(db.execute(f"SELECT COUNT(*) FROM agent.{view}").fetchone()[0])
 
     def test_repeatable(self):
         with tempfile.TemporaryDirectory() as tmp:
