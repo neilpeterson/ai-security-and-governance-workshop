@@ -39,7 +39,7 @@ Clerks keep doing the process. A chat assistant answers questions about contract
 - **Auditor:** no change. Clerks still make and record decisions.
 - **Normal day:** saves perhaps 5 to 10 minutes of searching per exception. The clerk still drives every step, so it misses the target.
 
-This is the safest and quickest design, often built in a low-code tool such as Copilot Studio. It suits a customer who is not ready to trust automation, but it is not enough for Northwind on its own.
+This is the safest and quickest design, often built in a low-code tool such as Copilot Studio. It suits a team that is not ready to trust automation, but it is not enough for Northwind on its own.
 
 ## Option B: one agent
 
@@ -49,7 +49,7 @@ One agent takes each ticket, decides what to look up, and holds every tool: ERP 
 - **Auditor:** there is a transcript, but no structured record of the decision and approver. Why the model chose a path is guesswork.
 - **Normal day:** inconsistent. The model plans each case afresh and will sometimes skip the amendment check. Using a model for every step also adds cost and delay.
 
-It demos well and is easy to start, so customers often ask for it. It fits open-ended assistance, not a financial process.
+It demos well and is easy to start, so people often ask for it. It fits open-ended assistance, not a financial process.
 
 ## Option C: several agents
 

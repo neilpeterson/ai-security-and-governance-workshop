@@ -2,7 +2,7 @@
 
 What happens after you choose an architecture. Held here for the build and governance guides. CAF is the Microsoft Cloud Adoption Framework.
 
-| Part of the framework | Produce |
+| When | Produce |
 |-------|---------|
 | Prove it and agree on success | Pilot results; golden set, version 1; acceptance thresholds; one-page proposal |
 | Earn autonomy | Autonomy plan: which categories may become automatic, and the evidence each needs |

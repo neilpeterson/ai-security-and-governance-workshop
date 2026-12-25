@@ -1,6 +1,6 @@
 # Break it down findings: Northwind invoice exceptions
 
-The Break it down part of the FDE Playbook, filled in for the workshop's mock customer from the [findings template](../docs/delivery-templates/break-it-down-findings.md). It starts with an [overview](#overview); the [step table](#step-table) has the detail you need next to [choose an agent architecture](../docs/4-choose-an-agent-architecture.md). Sources are in the [appendix](#appendix-sources).
+The findings from process discovery for Northwind's invoice exceptions, filled in from the [findings template](../docs/delivery-templates/break-it-down-findings.md). It starts with an [overview](#overview); the [step table](#step-table) has the detail you need next to [choose an agent architecture](../docs/4-choose-an-agent-architecture.md). Sources are in the [appendix](#appendix-sources).
 
 ## Overview
 
@@ -50,14 +50,14 @@ Bank-detail changes never enter the workflow. They go straight to the AP manager
 
 **Can it reach the goal?** The steps the workflow takes over (2 to 5, and 8) account for 18 of the 25 minutes. That leaves about 7 for a person to decide and approve the email, less if the drafts are good. This is an estimate until it is tested on real cases.
 
-## Engagement details
+## Project details
 
 | Field | Entry |
 |-------|-------|
-| Customer | Northwind Traders (mock) |
+| Organization | Northwind Traders (mock) |
 | Process being broken down | Resolving accounts payable (AP) invoice exceptions, from ticket to recorded outcome |
 | Process owner | AP manager |
-| FDE | Neil |
+| Prepared by | Neil |
 | Date | 22 December 2026 |
 | Use case scores (impact, feasibility, desirability) | Impact 4, feasibility 4, desirability 3. Impact: a clear target and two clerks leaving. Feasibility: most steps need no model. Desirability: clerks want less searching, but the AP manager distrusts "AI approving things" |
 | Sources from learning the work (interviews, walkthroughs, documents) | Stakeholder table in the process guide, the EX-4420 walkthrough, policy manual, 420 resolved tickets. Follow-up answers from the AP manager, senior clerk, finance controller and IT security |
@@ -411,4 +411,4 @@ All 12 questions have an answer, so choosing the architecture can start. **Block
 | Policy | AP policy manual, `policy/ap-policy-manual.pdf`, by section number |
 | Ticket API | The rules in [`mock-ticketing-src/app`](../mock-ticketing-src/app) |
 | Tickets | The 420 resolved exceptions in the [seed data](../seed-data/README.md) (default seed and date). Counts "of 420" come from here. The answer key was not used as evidence, and no open ticket is discussed |
-| Exercise assumptions | Set for this mock engagement, with no source in the guides or systems: step times, use case scores, the 6% error rate, the answers to the 12 questions and the sign-offs |
+| Exercise assumptions | Set for this simulation, with no source in the guides or systems: step times, use case scores, the 6% error rate, the answers to the 12 questions and the sign-offs |

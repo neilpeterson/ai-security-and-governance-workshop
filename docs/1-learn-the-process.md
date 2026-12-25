@@ -1,6 +1,6 @@
 # 1. Learn the process
 
-A forward deployed engineer (FDE) takes work that people do by hand and builds an AI system that does it with them. Writing the code is the easier part. The harder part is understanding the work, separating the steps that need intelligence from those that need plain code, and choosing an architecture that is accurate, auditable and safe.
+Process discovery comes before building an agent. It takes work that people do by hand and works out how an AI system could do it with them. Writing the code is the easier part. The harder part is understanding the work, separating the steps that need intelligence from those that need plain code, and choosing an architecture that is accurate, auditable and safe.
 
 These four guides work through one mock process, from how people do it today to an agent architecture:
 
@@ -36,7 +36,7 @@ A clerk's process today:
 
 The AP manager handles variances over USD 10,000 and every change to a supplier's bank details.
 
-The case is useful because it is ordinary. Expect the same ingredients in most engagements: several systems, unreliable documents, a few judgment calls, money moving, and an auditor in the background.
+The case is useful because it is ordinary. Expect the same ingredients in most processes: several systems, unreliable documents, a few judgment calls, money moving, and an auditor in the background.
 
 ## Check that it is worth doing
 

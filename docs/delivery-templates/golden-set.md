@@ -1,10 +1,10 @@
 # Golden set
 
-Template for the golden set, an output of the Prove it part of the FDE Playbook. A golden set is a collection of real past cases, each with the outcome a qualified person agrees is correct. It is the dataset every evaluation runs against: the feasibility spikes and acceptance thresholds you set when you prove it, the release gate in CI, the evidence for autonomy and the regression runs in production.
+Template for the golden set, an output of proving the design, the step after you choose an architecture. A golden set is a collection of real past cases, each with the outcome a qualified person agrees is correct. It is the dataset every evaluation runs against: the feasibility spikes and acceptance thresholds you set when you prove it, the release gate in CI, the evidence for autonomy and the regression runs in production.
 
 Start collecting while you learn the work, and freeze version 1 when you prove the design. A set assembled at build time tends to hold only the cases that are easy to find, and the thresholds agreed with the business then rest on data nobody checked.
 
-| Part of the framework | What happens to the golden set |
+| When | What happens to the golden set |
 |-------|--------------------------------|
 | Learn the work | Every case you work by hand, and every case a stakeholder walks you through, becomes a candidate with its real outcome |
 | Break it down | Edge cases found for each step are added as candidates, so every step has cases that test it |
@@ -15,18 +15,18 @@ Start collecting while you learn the work, and freeze version 1 when you prove t
 
 ## How to use this template
 
-1. Copy this file into the engagement's folder and fill in the engagement details.
+1. Copy this file into the project's folder and fill in the project details.
 2. While you learn the work, add a row to the case register for each case you work or hear about, with its source and real outcome. Don't filter yet.
 3. While you break it down, check the coverage plan against the step table and add cases for any step or route with none.
 4. When you prove it, have a qualified person confirm the expected outcome of every case. Drop or relabel any case where people disagree, and note why.
 5. Split the cases into a development set and a held-out set, record the version, and get sign-off.
 6. Store the cases themselves (inputs, documents, expected outputs) in a file format your evaluation tools can read, such as JSONL. This template is the register and the rules, not the data.
 
-## Engagement details
+## Project details
 
 | Field | Entry |
 |-------|-------|
-| Customer | |
+| Organization | |
 | Process | |
 | Process owner | |
 | Who may confirm an expected outcome | |

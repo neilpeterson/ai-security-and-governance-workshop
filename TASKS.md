@@ -1,6 +1,6 @@
 # Task list
 
-Tasks for every module of the workshop, in order. The [agenda](docs/0-agenda.md) shows how they fit together. Part 1 follows the numbered guides in `docs/`, and Part 2 follows the Build Guide until its numbered guide is written. Each section opens with what it is for, then the tasks. Commit each output to the folder named in the section.
+Tasks for every module, in order. The [agenda](docs/0-agenda.md) shows how they fit together. Part 1 follows the numbered guides in `docs/`, and Part 2 follows the Build Guide until its numbered guide is written. Each section opens with what it is for, then the tasks. Commit each output to the folder named in the section.
 
 ## Setup
 
@@ -16,9 +16,9 @@ Stand up the platform you build on and a lab tenant you fully own.
 - [ ] Prepare a lab tenant you own for Agent 365 and Entra Agent ID: Microsoft 365 E5 or a trial, 2 to 3 Agent 365 licenses, and an Azure subscription in the same tenant. Do not use an employer tenant.
 - [ ] Clone [Azure-Samples/AI-Gateway](https://github.com/Azure-Samples/AI-Gateway) and [docker/mcp-gateway](https://github.com/docker/mcp-gateway).
 
-## Part 1: How to be an FDE
+## Part 1: Process discovery
 
-Learn a manual process, break it down, and turn it into an agent architecture the customer will sign. Sections 1.1 to 1.4 follow the numbered guides; 1.5 and 1.6 follow the notes in [prove-run-retire.md](docs/review/prove-run-retire.md). Output: `northwind-example/`
+Learn a manual process, break it down, and turn it into an agent architecture the process owner will sign. Sections 1.1 to 1.4 follow the numbered guides; 1.5 and 1.6 follow the notes in [prove-run-retire.md](docs/review/prove-run-retire.md). Output: `northwind-example/`
 
 ### 1.1 Qualify the use case
 
@@ -79,16 +79,16 @@ Plan how the agent gains trust and how it is run and switched off. Output: `nort
 - [ ] Choose the run metrics, including cost per successful task, and the review cadence.
 - [ ] Write the retirement steps, including revoking every permission and deleting memory.
 
-### 1.7 Practice the framework
+### 1.7 Practice on other processes
 
-Use the same framework on new processes until it is a habit. Output: `northwind-example/reps/`
+Repeat process discovery on new processes until it is a habit. Output: `northwind-example/reps/`
 
 - [ ] Rep 1: a model plays an HR lead describing employee onboarding. Run it from Qualify the use case through Choose the architecture.
 - [ ] Rep 2: the same for customer returns and refunds.
 - [ ] For each rep, ask the model to attack your design as a skeptical architect. Write down what changed.
 - [ ] Answer the pushback drills in writing: approving under USD 10,000, access to the whole file share, evals when clerks review everything, text-to-SQL versus fixed queries, Copilot Studio instead.
 
-## Part 2: How to build agents
+## Part 2: Agent
 
 Follows the [Build Guide](https://claude.ai/artifact/WNX5gqMHc2sdMu5ssf4Xxn): build the architecture chosen in Part 1, one step per section. Output: `build/`
 
@@ -191,7 +191,7 @@ Run it for real and know whether it is working. Output: `build/deploy/`
 - [ ] Build the operations view (traces, failures, approvals past timeout, writes without approval) and the business view (exceptions handled, time to resolve, findings accepted unchanged, cost per exception).
 - [ ] Schedule a weekly golden-set run against production.
 
-## Part 3: Agent infrastructure, security and governance
+## Part 3: Secure agent
 
 Attack, measure, harden and govern the shipped workflow, then hand it over.
 
@@ -268,9 +268,9 @@ Keep sensitive data in, detect attacks, and see the security agents close the lo
 - [ ] Run Perception Alert Triage and Attack Investigation if available. If not, map its red, blue and green agents to what you built.
 - [ ] Compare AWS Bedrock Guardrails and Google Model Armor in one paragraph each.
 
-### 3.7 Frameworks and customer handover
+### 3.7 Frameworks and handover
 
-Close the engagement: a system the customer can run and a story leadership can approve. Output: `capstone/`
+Finish the project: a system Northwind can run and a story leadership can approve. Output: `capstone/`
 
 - [ ] Map NIST AI RMF functions, ISO/IEC 42001 clauses and OWASP agentic risks to the controls you built. Mark the gaps.
 - [ ] Draw the reference architecture: discover, build, govern.

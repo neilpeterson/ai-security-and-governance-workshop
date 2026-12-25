@@ -1,6 +1,6 @@
 # Simulate the process on Azure
 
-Work one Northwind invoice exception by hand, from ticket to recorded outcome, with every command you need. Northwind's systems run in your Azure subscription, as a customer's would. To avoid Azure, see [Simulate the process on your computer](simulate-locally.md).
+Work one Northwind invoice exception by hand, from ticket to recorded outcome, with every command you need. Northwind's systems run in your Azure subscription, as a real company's would. To avoid Azure, see [Simulate the process on your computer](simulate-locally.md).
 
 The steps are the nine in the [findings](northwind-invoice-exceptions.md#step-inventory). You play three people: the clerk who investigates, the second clerk who approves and, for step 9, the AP manager.
 
