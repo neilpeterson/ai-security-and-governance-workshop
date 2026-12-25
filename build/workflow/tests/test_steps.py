@@ -2,10 +2,12 @@
 
 import unittest
 from decimal import Decimal
+from types import SimpleNamespace
+from unittest import mock
 
 from . import estate as e
 from exceptions_workflow.agents import check_findings
-from exceptions_workflow.azure import AzureContractSearch, to_invoice_fields
+from exceptions_workflow.azure import AzureContractSearch, create_contract_index, to_invoice_fields
 from exceptions_workflow.documents import TextInvoiceReader
 from exceptions_workflow.models import (AmendedPrice, Case, Citation, Findings, FreightTerm, InvoiceFields, InvoiceLine,
                                         Role, Terms, Ticket)
@@ -149,6 +151,23 @@ class StepTests(unittest.IsolatedAsyncioTestCase):
     def test_search_filter_escapes_the_vendor(self):
         where = AzureContractSearch._filter("V-1' or 'a' eq 'a", ["ap-team"])
         self.assertIn("vendor_id eq 'V-1'' or ''a'' eq ''a'", where)
+
+    def test_search_index_fits_the_queries(self):
+        with (mock.patch("azure.search.documents.indexes.SearchIndexClient") as indexes,
+              mock.patch("azure.search.documents.SearchClient") as search):
+            search.return_value.upload_documents.side_effect = lambda docs: [
+                SimpleNamespace(key=d["id"], succeeded=True) for d in docs]
+            count = create_contract_index("https://example.search.windows.net", "contracts", None, self.estate.data)
+        index = indexes.return_value.create_index.call_args.args[0]
+        entries = search.return_value.upload_documents.call_args.args[0]
+        fields = {f.name: f for f in index.fields}
+        self.assertEqual(count, len({d["id"] for d in entries}))
+        self.assertTrue(all(d.keys() == fields.keys() for d in entries))
+        self.assertLessEqual(set(AzureContractSearch.FIELDS), fields.keys())
+        self.assertTrue(all(fields[f].filterable for f in ("vendor_id", "allowed_group", "doc_type")))
+        # The confidential contract is there, and only for managers.
+        self.assertEqual({("V-013", "ap-managers")},
+                         {(d["vendor_id"], d["allowed_group"]) for d in entries if d["confidentiality"] == "confidential"})
 
 
 if __name__ == "__main__":

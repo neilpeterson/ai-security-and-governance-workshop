@@ -90,18 +90,24 @@ def split_clauses(document: str, text: str, doc_type: str, confidential: bool) -
             for n, part in enumerate(parts) if part.strip()]
 
 
+def indexed_clauses(data: Path) -> list[tuple[str, str, Passage]]:
+    """Every clause that contract search may return, with its vendor and the group allowed to read it."""
+    found = []
+    with (data / "ap-share" / "document_manifest.csv").open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["doc_type"] in INDEXED:
+                text = pdf_text((data / row["share"] / row["path"]).read_bytes())
+                found += [(row["vendor_id"], row["allowed_group"], p) for p in split_clauses(
+                    row["path"], text, row["doc_type"], row["confidentiality"] == "confidential")]
+    return found
+
+
 class LocalContractSearch:
     """Keyword search over contracts, amendments and policy, trimmed by document group."""
 
     def __init__(self, data: Path):
-        self._entries: list[tuple[str, str, Passage, Counter]] = []  # vendor, allowed group, passage, words
-        with (data / "ap-share" / "document_manifest.csv").open(newline="", encoding="utf-8") as f:
-            for row in csv.DictReader(f):
-                if row["doc_type"] not in INDEXED:
-                    continue
-                text = pdf_text((data / row["share"] / row["path"]).read_bytes())
-                for p in split_clauses(row["path"], text, row["doc_type"], row["confidentiality"] == "confidential"):
-                    self._entries.append((row["vendor_id"], row["allowed_group"], p, Counter(self._words(p.text))))
+        # Vendor, allowed group, passage, words.
+        self._entries = [(vendor, group, p, Counter(self._words(p.text))) for vendor, group, p in indexed_clauses(data)]
 
     @staticmethod
     def _words(text: str) -> list[str]:

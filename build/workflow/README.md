@@ -53,7 +53,8 @@ Each part switches to Azure when you set its variables. You can start with the m
 
 - Sign-in is Entra only, through `DefaultAzureCredential`. There are no keys.
 - Run `create-analyzer` once before using Content Understanding.
-- The search index comes from module 2.3. The fields it needs are listed on `AzureContractSearch` in [azure.py](exceptions_workflow/azure.py).
+- Run `create-index` once to load the contracts and policy into Azure AI Search. Set `SEARCH_SEMANTIC_CONFIGURATION=clauses` to use its semantic ranking.
+- [Guide 5](../../docs/5-create-an-agent.md) has the commands that create each service.
 - If the estate was deployed before this workflow existed, run `deploy.sh` again. It adds the vendor email to the `agent.vendors` view and leaves your data alone.
 - With SQL or the file share on Azure, `--as` is refused. The approver is whoever is signed in with `az login`, looked up in [people.json](people.json).
 
