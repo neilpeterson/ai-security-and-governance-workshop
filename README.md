@@ -13,7 +13,7 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 | Area | Status |
 |------|--------|
 | Process discovery: learn the process, break it down, choose an architecture | Guides ready |
-| Northwind's mock systems on Azure, with generated data | Ready to deploy |
+| Mock customer systems on Azure, with generated data | Ready to deploy |
 | Build, secure and govern the agent | Guides to come; tasks are in [TASKS.md](TASKS.md) |
 
 ## What's in the repo
