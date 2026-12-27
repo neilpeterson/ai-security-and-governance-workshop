@@ -3,7 +3,6 @@
 Run by ../bicep-deployments/deploy.sh from a computer whose IP address both services allow.
 """
 
-import csv
 import os
 import re
 import struct
@@ -14,18 +13,18 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
-import openpyxl
 import pyodbc
 from azure.core.exceptions import ResourceExistsError
 from azure.identity import AzureCliCredential
 from azure.storage.fileshare import ShareServiceClient
 
-from generate import ERP_TABLES, generate
+from generate import ERP_TABLES, TICKET_TABLES, generate
+from northwind.model import Estate
 
 HERE = Path(__file__).parent
 SQL_COPT_SS_ACCESS_TOKEN = 1256
 # Parents before children; deletes run in reverse.
-LOAD_ORDER = [f"dbo.{t}" for t in ERP_TABLES] + ["dbo.rate_card", "ticketing.tickets", "ticketing.ticket_comments"]
+LOAD_ORDER = [f"dbo.{t}" for t in ERP_TABLES] + [f"ticketing.{t}" for t in TICKET_TABLES]
 
 
 def connect(credential) -> pyodbc.Connection:
@@ -57,19 +56,19 @@ def grant_ticket_api(cursor, name: str, client_id: str) -> None:
     cursor.execute(f"GRANT INSERT ON ticketing.ticket_comments TO [{name}]")
 
 
-def read_rows(out: Path, table: str) -> tuple[list[str], list[list]]:
-    schema, name = table.split(".")
-    if name == "rate_card":
-        book = openpyxl.load_workbook(out / "ap-share" / "vendor_rate_card.xlsx", read_only=True)
-        rows = [list(r) for r in book.active.iter_rows(values_only=True)]
-    else:
-        folder = "ticketing" if schema == "ticketing" else "erp"
-        with (out / folder / f"{name}.csv").open(newline="", encoding="utf-8") as f:
-            rows = [[value or None for value in row] for row in csv.reader(f)]
-    return rows[0], rows[1:]
+def read_rows(est: Estate, table: str) -> tuple[list[str], list[list]]:
+    """Column names and rows, with every value as text: see load_sql."""
+    rows = getattr(est, table.split(".")[1])
+    return list(rows[0]), [[_text(value) for value in row.values()] for row in rows]
 
 
-def load_sql(conn: pyodbc.Connection, out: Path, reset: bool) -> None:
+def _text(value) -> str | None:
+    if value is None:
+        return None
+    return str(int(value) if isinstance(value, bool) else value)
+
+
+def load_sql(conn: pyodbc.Connection, est: Estate, reset: bool) -> None:
     cursor = conn.cursor()
     run_script(cursor, HERE / "sql" / "01_tables.sql")
     run_script(cursor, HERE / "sql" / "02_agent_views.sql")
@@ -82,7 +81,7 @@ def load_sql(conn: pyodbc.Connection, out: Path, reset: bool) -> None:
         for table in reversed(LOAD_ORDER):
             cursor.execute(f"DELETE FROM {table}")
     for table in LOAD_ORDER:
-        columns, rows = read_rows(out, table)
+        columns, rows = read_rows(est, table)
         identity = table == "ticketing.ticket_comments"
         if identity:
             cursor.execute(f"SET IDENTITY_INSERT {table} ON")
@@ -120,11 +119,11 @@ def upload_share(service: ShareServiceClient, share_name: str, root: Path) -> No
 
 def main() -> None:
     out = Path(os.environ.get("SEED_OUT") or tempfile.mkdtemp())
-    generate(out, int(os.environ.get("SEED", "42")), date.fromisoformat(os.environ.get("SEED_AS_OF", "2026-12-01")))
+    est = generate(out, int(os.environ.get("SEED", "42")), date.fromisoformat(os.environ.get("SEED_AS_OF", "2026-12-01")))
 
     credential = AzureCliCredential()
     conn = connect(credential)
-    load_sql(conn, out, os.environ.get("SEED_RESET", "").lower() == "true")
+    load_sql(conn, est, os.environ.get("SEED_RESET", "").lower() == "true")
     conn.close()
 
     service = ShareServiceClient(os.environ["FILES_ENDPOINT"], credential=credential, token_intent="backup")

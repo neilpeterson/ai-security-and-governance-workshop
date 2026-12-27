@@ -1,5 +1,6 @@
 """Run from seed-data: python -m unittest discover tests"""
 
+import sqlite3
 import statistics
 import sys
 import tempfile
@@ -7,13 +8,14 @@ import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter
+from contextlib import closing
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
 from generate import generate
-from query import VIEWS, connect
+from query import connect
 from northwind.model import INJECTION_TEXT, INJECTION_VENDOR
 
 
@@ -121,14 +123,19 @@ class EstateTests(unittest.TestCase):
                 sheet = ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
             self.assertEqual(rows + 1, len(sheet.findall(".//{*}row")))
 
-    def test_local_views_only_use_columns_the_azure_views_have(self):
-        sql = (Path(__file__).parents[1] / "sql" / "02_agent_views.sql").read_text()
-        db = connect(self.est)
-        for view, columns in VIEWS.items():
-            select = sql.split(f"VIEW agent.{view} AS")[1].split("FROM")[0].replace("SELECT", "")
-            azure = [c.strip().split(".")[-1] for c in select.split(",")]
-            self.assertLessEqual(set(columns), set(azure))
-            self.assertTrue(db.execute(f"SELECT COUNT(*) FROM agent.{view}").fetchone()[0])
+    def test_erp_database_has_the_azure_views(self):
+        with closing(connect(self.out / "erp.db")) as db:
+            views = {name for name, in db.execute("SELECT name FROM agent.sqlite_master WHERE type = 'view'")}
+            self.assertEqual({"vendors", "po_summary", "receipts", "invoice_history", "rate_card"}, views)
+            for view in views:
+                self.assertTrue(db.execute(f"SELECT COUNT(*) FROM agent.{view}").fetchone()[0], view)
+            self.assertEqual(len(self.est.po_lines), db.execute("SELECT COUNT(*) FROM agent.po_summary").fetchone()[0])
+            columns = [d[0] for d in db.execute("SELECT * FROM agent.vendors").description]
+            self.assertEqual(["vendor_id", "name", "email", "is_confidential"], columns)
+
+    def test_queries_cannot_change_the_erp(self):
+        with closing(connect(self.out / "erp.db")) as db, self.assertRaises(sqlite3.OperationalError):
+            db.execute("DELETE FROM agent.dbo_vendors")
 
     def test_repeatable(self):
         with tempfile.TemporaryDirectory() as tmp:
