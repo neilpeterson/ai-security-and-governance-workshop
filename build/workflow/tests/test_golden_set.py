@@ -5,19 +5,17 @@ import json
 import shutil
 import tempfile
 import unittest
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
 from . import estate as e
-from exceptions_workflow import settings
-from exceptions_workflow.agents import STEP_LIMITS
-from exceptions_workflow.documents import TextInvoiceReader
 from exceptions_workflow.models import Draft
-from exceptions_workflow.offline import OfflineClient
 from golden_set import cases as golden
 from golden_set import pilot
 from golden_set.__main__ import people
+from stand_ins import OfflineClient
 
 THRESHOLDS = json.loads((golden.FOLDER / "thresholds.json").read_text())
 
@@ -44,12 +42,8 @@ class GoldenSetTests(unittest.IsolatedAsyncioTestCase):
         cls.addClassCleanup(cls.estate.close)
         cls.cases = golden.load()
 
-    def parts(self, client=OfflineClient) -> settings.Parts:
-        return settings.Parts(self.estate.erp, self.estate.share, TextInvoiceReader(), self.estate.contracts,
-                              client(function_invocation_configuration=STEP_LIMITS))
-
     async def run_cases(self, chosen, client=OfflineClient) -> dict:
-        return {r["id"]: r for r in await pilot.run_all(chosen, self.parts(client), self.estate.data)}
+        return {r["id"]: r for r in await pilot.run_all(chosen, replace(self.estate.parts, client=client()), self.estate.data)}
 
     def folder(self) -> Path:
         """A copy of the set, where every case can be confirmed without touching the real one."""

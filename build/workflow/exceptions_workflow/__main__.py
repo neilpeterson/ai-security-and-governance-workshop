@@ -3,16 +3,16 @@
     python -m exceptions_workflow run EX-4420        start one ticket
     python -m exceptions_workflow run --next 5       start the oldest open tickets
     python -m exceptions_workflow pending            list drafts waiting for approval
-    python -m exceptions_workflow show EX-4420 --as NAME
-    python -m exceptions_workflow approve EX-4420 --as NAME
-    python -m exceptions_workflow decline EX-4420 --as NAME --note "..."
+    python -m exceptions_workflow show EX-4420
+    python -m exceptions_workflow approve EX-4420
+    python -m exceptions_workflow decline EX-4420 --note "..."
     python -m exceptions_workflow retry EX-4420      continue a run that failed or was interrupted
     python -m exceptions_workflow create-analyzer    set up the Content Understanding analyzer
+    python -m exceptions_workflow create-index       load the contracts and policy into Azure AI Search
 """
 
 import argparse
 import asyncio
-import os
 import sys
 
 import httpx
@@ -57,31 +57,32 @@ async def main() -> int:
     start.add_argument("--next", type=int, default=0)
     commands.add_parser("pending")
     commands.add_parser("create-analyzer")
+    commands.add_parser("create-index")
     commands.add_parser("retry").add_argument("ticket")
     for name in ("show", "approve", "decline"):
         command = commands.add_parser(name)
         command.add_argument("ticket")
-        command.add_argument("--as", dest="who")
         if name != "show":
             command.add_argument("--note", default="")
     args = parser.parse_args()
 
-    if args.command == "create-analyzer":
-        settings.content_understanding().create_analyzer()
-        return 0
-    parts = settings.parts()
-    async with httpx.AsyncClient(base_url=os.environ.get("TICKET_API", "http://localhost:8080"), timeout=60) as http:
-        service = settings.service(parts, http, settings.state_folder())
-        try:
-            return await act(args, service, parts)
-        except (PermissionError, LookupError, ValueError) as error:
-            print(error, file=sys.stderr)
-            return 1
+    try:
+        if args.command == "create-analyzer":
+            settings.invoice_reader().create_analyzer()
+            return 0
+        if args.command == "create-index":
+            print(f"{settings.create_index()} clauses indexed")
+            return 0
+        parts = settings.parts()
+        async with httpx.AsyncClient(base_url=settings.ticket_api(), timeout=60) as http:
+            return await act(args, settings.service(parts, http, settings.state_folder()))
+    except (PermissionError, LookupError, ValueError) as error:
+        print(error, file=sys.stderr)
+        return 1
 
 
-async def act(args, service: ExceptionService, parts: settings.Parts) -> int:
+async def act(args, service: ExceptionService) -> int:
     if args.command == "run":
-        print(parts.describe(), file=sys.stderr)
         tickets, failed = list(args.tickets), 0
         if args.next:
             tickets += (await service.open_tickets())[:args.next]
@@ -103,7 +104,7 @@ async def act(args, service: ExceptionService, parts: settings.Parts) -> int:
         run = await service.retry(args.ticket)
         print(f"{run.ticket_id}: {run.status}")
         return 0
-    who = settings.person(args.who)
+    who = settings.person(settings.signed_in_as())
     if args.command == "show":
         print(card(service.view(args.ticket, who)))
         return 0

@@ -1,13 +1,10 @@
-"""Azure versions of the share, the invoice reader and contract search.
-
-Each has the same methods as its stand-in in documents.py. Clients sign in with Entra; there are no keys.
-"""
+"""The file share, the invoice reader and contract search. Clients sign in with Entra; there are no keys."""
 
 import asyncio
 from collections.abc import Callable
 from decimal import Decimal
 
-from .documents import FileBusy
+from .documents import FileBusy, indexed_clauses
 from .models import FREIGHT, InvoiceFields, InvoiceLine, Passage, money
 
 # The fields Content Understanding extracts. OtherText gives hidden or unexpected text a labelled
@@ -15,7 +12,7 @@ from .models import FREIGHT, InvoiceFields, InvoiceLine, Passage, money
 INVOICE_ANALYZER = {
     "description": "Northwind supplier invoices",
     "baseAnalyzerId": "prebuilt-document",
-    "models": {"completion": "gpt-4.1", "embedding": "text-embedding-3-large"},
+    "models": {"completion": "gpt-5.2", "embedding": "text-embedding-3-large"},
     "config": {"returnDetails": True},
     "fieldSchema": {
         "name": "SupplierInvoice",
@@ -40,6 +37,8 @@ INVOICE_ANALYZER = {
         },
     },
 }
+
+SEMANTIC_CONFIGURATION = "clauses"
 
 
 class AzureShare:
@@ -156,3 +155,43 @@ class AzureContractSearch:
         if len(found) == 200:
             raise RuntimeError(f"{vendor_id} has more amendment clauses than one query returns")
         return found
+
+
+def share_reader(endpoint: str, credential) -> Callable[[str, str], bytes]:
+    """Reads any file, given its share and path. Only for building the index: it can reach the confidential share."""
+    from azure.storage.fileshare import ShareServiceClient
+
+    service = ShareServiceClient(endpoint, credential=credential, token_intent="backup")
+    return lambda share, path: service.get_share_client(share).get_file_client(path).download_file().readall()
+
+
+def index_entries(read: Callable[[str, str], bytes]) -> list[dict]:
+    return [{"id": str(n), "vendor_id": vendor, "allowed_group": group, "document": p.document, "clause": p.clause,
+             "text": p.text, "doc_type": p.doc_type, "confidentiality": "confidential" if p.confidential else "general"}
+            for n, (vendor, group, p) in enumerate(indexed_clauses(read))]
+
+
+def create_contract_index(endpoint: str, index: str, credential, read: Callable[[str, str], bytes]) -> int:
+    """Create the index AzureContractSearch queries, from the documents on the shares. Returns the number of clauses.
+
+    Fails if the index already exists, so a rerun can't leave old clauses behind. Delete the index first.
+    """
+    from azure.search.documents import SearchClient
+    from azure.search.documents.indexes import SearchIndexClient
+    from azure.search.documents.indexes.models import (
+        SearchableField, SearchIndex, SemanticConfiguration, SemanticField, SemanticPrioritizedFields, SemanticSearch,
+        SimpleField)
+
+    entries = index_entries(read)
+    text = [SearchableField(name=name) for name in ("document", "clause", "text")]
+    filters = [SimpleField(name=name, type="Edm.String", filterable=True)
+               for name in ("vendor_id", "allowed_group", "doc_type", "confidentiality")]
+    ranking = SemanticConfiguration(name=SEMANTIC_CONFIGURATION, prioritized_fields=SemanticPrioritizedFields(
+        title_field=SemanticField(field_name="clause"), content_fields=[SemanticField(field_name="text")]))
+    SearchIndexClient(endpoint, credential).create_index(SearchIndex(
+        name=index, fields=[SimpleField(name="id", type="Edm.String", key=True), *text, *filters],
+        semantic_search=SemanticSearch(configurations=[ranking])))
+    results = SearchClient(endpoint, index, credential).upload_documents(entries)
+    if failed := [r.key for r in results if not r.succeeded]:
+        raise RuntimeError(f"{len(failed)} clauses were not indexed. Delete the index and try again.")
+    return len(entries)

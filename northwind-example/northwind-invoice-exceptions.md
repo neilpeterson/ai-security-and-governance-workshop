@@ -10,7 +10,7 @@ Northwind Traders is a mock mid-size distributor. Its accounts payable (AP) team
 
 The clerk looks up the order and receipts, reads the invoice, checks the contracted price and tolerance, and searches the file share for the contract and its amendments. Each case ends in one of four outcomes: approve, short pay with a credit note request, reject, or escalate to the AP manager. A second person approves it. The clerk then emails the supplier and updates the ticket and the manager's tracker.
 
-To feel the work for yourself, simulate it [on your computer](simulate-locally.md) or [on Azure](simulate-on-azure.md).
+To feel the work for yourself, [simulate it by hand](simulate-on-azure.md).
 
 ### What it costs today and what Northwind wants
 

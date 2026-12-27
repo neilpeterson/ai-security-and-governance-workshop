@@ -1,4 +1,4 @@
-"""Chooses each part from the environment: the Azure service if it is configured, otherwise a local stand-in."""
+"""Connects each part to its Azure service, from environment variables."""
 
 import base64
 import json
@@ -8,14 +8,16 @@ from pathlib import Path
 
 import httpx
 
-from .documents import LocalContractSearch, LocalShare, TextInvoiceReader
-from .erp import AzureErp, LocalErp
+from .azure import AzureContractSearch, AzureShare, ContentUnderstandingReader, create_contract_index, share_reader
+from .erp import Erp
 from .models import RECOMMENDER, Person, Role
 from .service import ExceptionService, RunStore
 from .steps import Writers, build
 from .writers import Outbox, TicketWriter, Tracker
 
 HERE = Path(__file__).resolve().parents[1]
+REQUIRED = ["SQL_SERVER", "SQL_DATABASE", "FILES_ENDPOINT", "TICKET_API", "FOUNDRY_PROJECT_ENDPOINT", "FOUNDRY_MODEL",
+            "SEARCH_ENDPOINT", "SEARCH_INDEX", "CONTENT_UNDERSTANDING_ENDPOINT"]
 
 
 @dataclass
@@ -26,8 +28,11 @@ class Parts:
     contracts: object
     client: object
 
-    def describe(self) -> str:
-        return ", ".join(f"{name}: {type(part).__name__}" for name, part in vars(self).items())
+
+def _env(*names: str) -> list[str]:
+    if missing := [n for n in names if not os.environ.get(n)]:
+        raise ValueError(f"Set {', '.join(missing)} first. docs/5-create-an-agent.md shows where each value comes from.")
+    return [os.environ[n] for n in names]
 
 
 def _credential():
@@ -36,52 +41,47 @@ def _credential():
     return DefaultAzureCredential()
 
 
-def data_folder() -> Path:
-    return Path(os.environ.get("NORTHWIND_DATA") or HERE.parents[1] / "seed-data" / "out")
+def model_client():
+    from agent_framework.foundry import FoundryChatClient
+    from azure.identity.aio import DefaultAzureCredential
+
+    from .agents import STEP_LIMITS
+
+    endpoint, model = _env("FOUNDRY_PROJECT_ENDPOINT", "FOUNDRY_MODEL")
+    return FoundryChatClient(project_endpoint=endpoint, model=model, credential=DefaultAzureCredential(),
+                             function_invocation_configuration=STEP_LIMITS)
 
 
-def content_understanding():
-    from .azure import ContentUnderstandingReader
+def erp() -> Erp:
+    return Erp(*_env("SQL_SERVER", "SQL_DATABASE"), _credential())
 
-    return ContentUnderstandingReader(os.environ["CONTENT_UNDERSTANDING_ENDPOINT"],
+
+def share() -> AzureShare:
+    return AzureShare(*_env("FILES_ENDPOINT"), _credential())
+
+
+def invoice_reader() -> ContentUnderstandingReader:
+    return ContentUnderstandingReader(*_env("CONTENT_UNDERSTANDING_ENDPOINT"),
                                       os.environ.get("INVOICE_ANALYZER", "northwindInvoice"), _credential())
 
 
-def model_client():
-    from .agents import STEP_LIMITS
+def contract_search() -> AzureContractSearch:
+    return AzureContractSearch(*_env("SEARCH_ENDPOINT", "SEARCH_INDEX"), _credential(),
+                               os.environ.get("SEARCH_SEMANTIC_CONFIGURATION"))
 
-    if os.environ.get("FOUNDRY_PROJECT_ENDPOINT"):
-        from agent_framework.foundry import FoundryChatClient
-        from azure.identity.aio import DefaultAzureCredential
 
-        return FoundryChatClient(project_endpoint=os.environ["FOUNDRY_PROJECT_ENDPOINT"], model=os.environ["FOUNDRY_MODEL"],
-                                 credential=DefaultAzureCredential(), function_invocation_configuration=STEP_LIMITS)
-    from .offline import OfflineClient
+def create_index() -> int:
+    endpoint, index, files = _env("SEARCH_ENDPOINT", "SEARCH_INDEX", "FILES_ENDPOINT")
+    return create_contract_index(endpoint, index, _credential(), share_reader(files, _credential()))
 
-    return OfflineClient(function_invocation_configuration=STEP_LIMITS)
+
+def ticket_api() -> str:
+    return _env("TICKET_API")[0]
 
 
 def parts() -> Parts:
-    env, data = os.environ, data_folder()
-    if env.get("SQL_SERVER"):
-        erp = AzureErp(env["SQL_SERVER"], env["SQL_DATABASE"], _credential())
-    else:
-        erp = LocalErp(data / "erp.db")
-    if env.get("FILES_ENDPOINT"):
-        from .azure import AzureShare
-
-        share = AzureShare(env["FILES_ENDPOINT"], _credential())
-    else:
-        share = LocalShare(data / "ap-share")
-    reader = content_understanding() if env.get("CONTENT_UNDERSTANDING_ENDPOINT") else TextInvoiceReader()
-    if env.get("SEARCH_ENDPOINT"):
-        from .azure import AzureContractSearch
-
-        contracts = AzureContractSearch(env["SEARCH_ENDPOINT"], env["SEARCH_INDEX"], _credential(),
-                                        env.get("SEARCH_SEMANTIC_CONFIGURATION"))
-    else:
-        contracts = LocalContractSearch(data)
-    return Parts(erp, share, reader, contracts, model_client())
+    _env(*REQUIRED)  # Checked together, so one message names everything that is missing.
+    return Parts(erp(), share(), invoice_reader(), contract_search(), model_client())
 
 
 def state_folder() -> Path:
@@ -95,28 +95,17 @@ def service(parts: Parts, http: httpx.AsyncClient, state: Path) -> ExceptionServ
         parts.erp, parts.share, parts.reader, parts.contracts, parts.client, writers, checkpoints))
 
 
-def person(claimed: str | None) -> Person:
-    """The approver, looked up in people.json by sign-in name.
-
-    Against Azure the name comes from the Azure CLI's Entra sign-in and `--as` is refused. With local
-    data there is no sign-in to check, so `--as` is taken on trust.
-    """
+def person(sign_in: str) -> Person:
+    """The approver, looked up in people.json by sign-in name."""
     people = json.loads(Path(os.environ.get("PEOPLE_FILE") or HERE / "people.json").read_text(encoding="utf-8"))
-    if os.environ.get("SQL_SERVER") or os.environ.get("FILES_ENDPOINT"):
-        if claimed:
-            raise PermissionError("--as is for local data only; sign in with az login")
-        sign_in = _signed_in_as()
-    elif claimed:
-        sign_in = claimed
-    else:
-        raise PermissionError("say who you are with --as")
     found = people.get(sign_in.lower())
     if not found or found["name"].lower() == RECOMMENDER:
         raise PermissionError(f"{sign_in} is not in people.json")
     return Person(name=found["name"], role=Role(found["role"]), sign_in=sign_in)
 
 
-def _signed_in_as() -> str:
+def signed_in_as() -> str:
+    """The name in the Azure CLI's Entra sign-in. Nobody can claim another name on the command line."""
     from azure.identity import AzureCliCredential
 
     # Straight from Entra over TLS and never handled by anyone else, so its claims can be read as they are.

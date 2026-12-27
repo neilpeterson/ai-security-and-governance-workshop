@@ -18,14 +18,15 @@ The [workflow](../../build/workflow/README.md) runs, but so far only with fixed 
 
 ## Set up
 
-From the root of this repo, this generates the data and installs the workflow. It also starts the ticket API, which the pilot doesn't use:
+The cases need Northwind's data and its answer key on your computer, because the answers are never loaded into Azure. From the root of the repo:
 
 ```bash
-make build
-cd build/workflow
+python3 seed-data/generate.py
 ```
 
-Run every command below from `build/workflow`. Each pilot run saves its scores in `state/pilot/`. `make clean` deletes that folder, so copy any results you want to keep.
+If you haven't run `make build`, install the workflow with `make build/workflow/.venv/.installed`. That needs no Azure. Then run every command below from `build/workflow`.
+
+Each pilot run saves its scores in `state/pilot/`. `make reset` deletes that folder, so copy any results you want to keep.
 
 ## Steps 1 to 4: the golden set
 
@@ -64,26 +65,23 @@ Business measures decide go or no-go as well: median handling time under 8 minut
 
 Each case goes through the real workflow and stops at the approval. Nothing can be written: tickets are held in memory, and no draft is approved.
 
-**1. Test the model steps.** Sign in with `az login`, then run the development set:
+**1. Test the model alone.** Do step 3 of [guide 5](../../docs/5-create-an-agent.md#3-connect-a-model), which sets `FOUNDRY_PROJECT_ENDPOINT` and `FOUNDRY_MODEL`. Then run the development set with a real model and small stand-ins for the other services:
 
 ```bash
-export FOUNDRY_PROJECT_ENDPOINT=<your project endpoint> FOUNDRY_MODEL=<your deployment name>
-.venv/bin/python -m golden_set run --repeat 3
+.venv/bin/python -m golden_set run --with model --repeat 3
 ```
 
 A model can answer differently each time, so `--repeat 3` passes a case only if all three runs pass.
 
-**2. Test the invoice reader.** This adds Azure Content Understanding, which replaces the parser written for the seed data's layout:
+**2. Test everything on Azure.** Do steps 1, 4 and 5 of the same guide. This adds the real contract search and the real invoice reader, so a score that drops here points to one of them:
 
 ```bash
-export CONTENT_UNDERSTANDING_ENDPOINT=<your endpoint>
-.venv/bin/python -m exceptions_workflow create-analyzer
 .venv/bin/python -m golden_set run --repeat 3
 ```
 
 **3. Fix what fails, on the development set only,** and run it again.
 
-**Keep a model step only if it beats the rules.** Meeting the thresholds isn't enough, because the rules already meet all of them on both sets. The baseline, with no model:
+**Keep a model step only if it beats the rules.** Meeting the thresholds isn't enough, because the rules already meet all of them on both sets. The baseline comes from `golden_set run --with rules`, which needs no Azure:
 
 | Measure | Development | Held-out |
 |---------|-------------|----------|

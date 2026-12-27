@@ -171,7 +171,7 @@ async def run_case(case: dict, parts: settings.Parts, invoice_lines: dict) -> di
 
 
 async def run_all(cases: list[dict], parts: settings.Parts, data: Path, repeat: int = 1, parallel: int = 4) -> list[dict]:
-    invoice_lines = defaultdict(list)
+    invoice_lines = defaultdict(list)  # From the answer key, which is never loaded into Azure.
     for line in rows(data / "answer_key" / "invoice_lines.csv"):
         invoice_lines[line["invoice_number"]].append(line)
     slots = asyncio.Semaphore(parallel)
