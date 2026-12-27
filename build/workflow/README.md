@@ -45,7 +45,7 @@ Each part switches to Azure when you set its variables. You can start with the m
 | Part | Variables | Without them |
 |------|-----------|--------------|
 | Model | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL` | Offline rules |
-| ERP | `SQL_SERVER`, `SQL_DATABASE` | Generated CSV files |
+| ERP | `SQL_SERVER`, `SQL_DATABASE` | `seed-data/out/erp.db`, a SQLite database |
 | File share | `FILES_ENDPOINT` | `seed-data/out/ap-share` |
 | Invoice reader | `CONTENT_UNDERSTANDING_ENDPOINT`, optional `INVOICE_ANALYZER` | A parser for the seed layout |
 | Contract search | `SEARCH_ENDPOINT`, `SEARCH_INDEX`, optional `SEARCH_SEMANTIC_CONFIGURATION` | Keyword search over the local files |

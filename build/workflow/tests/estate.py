@@ -15,7 +15,7 @@ sys.path += [str(REPO / "seed-data"), str(REPO / "mock-ticketing-src")]
 
 from app.main import app, get_store  # noqa: E402
 from app.store import SqliteStore  # noqa: E402
-from generate import generate, write_sqlite  # noqa: E402
+from generate import generate  # noqa: E402
 
 from exceptions_workflow import settings  # noqa: E402
 from exceptions_workflow.agents import STEP_LIMITS  # noqa: E402
@@ -33,9 +33,8 @@ class Estate:
         self._tmp = tempfile.TemporaryDirectory()
         self.root = Path(self._tmp.name)
         self.data = self.root / "out"
-        est = generate(self.data, 42, date(2026, 12, 1))
-        self.db = self.root / "tickets.db"
-        write_sqlite(self.db, est)
+        generate(self.data, 42, date(2026, 12, 1))
+        self.db = self.data / "tickets.db"
         app.dependency_overrides[get_store] = lambda: SqliteStore(str(self.db))
         with (self.data / "answer_key" / "exceptions.csv").open(newline="") as f:
             self.answers = list(csv.DictReader(f))
@@ -43,7 +42,7 @@ class Estate:
         for a in self.answers:
             if a["state"] == "open":
                 self.open[a["kind"]].append(a)
-        self.erp = LocalErp(self.data)
+        self.erp = LocalErp(self.data / "erp.db")
         self.contracts = LocalContractSearch(self.data)
         self.share = LocalShare(self.data / "ap-share")
 

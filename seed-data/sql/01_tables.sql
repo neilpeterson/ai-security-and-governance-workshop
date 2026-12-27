@@ -66,7 +66,7 @@ CREATE TABLE dbo.invoices (
     INDEX ix_invoices_vendor_date (vendor_id, invoice_date)
 );
 GO
--- Loaded from vendor_rate_card.xlsx, which stays the system of record.
+-- The same rows as vendor_rate_card.xlsx, which stays the system of record.
 IF OBJECT_ID('dbo.rate_card') IS NULL
 CREATE TABLE dbo.rate_card (
     vendor_id            varchar(10)    NOT NULL REFERENCES dbo.vendors,

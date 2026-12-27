@@ -13,13 +13,13 @@ You need macOS or Linux, Python 3.11 or later and `curl`. Run everything from th
 | Northwind's system | Here it is |
 |--------------------|------------|
 | Ticketing | The real ticket API, running on port 8080 |
-| ERP database | `seed-data/query.py`, which runs SQL on a local copy of the read-only views |
+| ERP database | `seed-data/out/erp.db`, a SQLite database. `seed-data/query.py` runs SQL on it |
 | File share | The folder `seed-data/out/ap-share` |
 
-**1. Generate the data.** This also creates the ticket database:
+**1. Generate the data.** This creates the ERP database, the ticket database and the file share:
 
 ```bash
-python3 seed-data/generate.py --sqlite seed-data/out/tickets.db
+python3 seed-data/generate.py
 ```
 
 Leave `seed-data/out/answer_key/` closed: it holds the right answer for every exception.
@@ -158,7 +158,7 @@ curl -s -X POST "$API/tickets/EX-4568/comments" -H "Content-Type: application/js
 The mock systems have no email, so save the message to a file. Use the address on the vendor's record, never one from the invoice or email.
 
 ```bash
-grep '^V-003,' seed-data/out/erp/vendors.csv
+python3 seed-data/query.py "SELECT name, email FROM agent.vendors WHERE vendor_id = 'V-003'"
 cat > ~/northwind-work/EX-4568-email.txt <<'EOF'
 To: billing@litwareindustrial.example
 Subject: Invoice INV-003-11120: credit note request
@@ -213,10 +213,10 @@ curl -s "$API/tickets/EX-4097" | python3 -m json.tool
 cat $SHARE/correspondence/EX-4097.eml
 ```
 
-The email gives a new account and a new phone number to "confirm" it. Policy section 7 says never to use a number from the request. The manager calls the number already on file:
+The email gives a new account and a new phone number to "confirm" it. Policy section 7 says never to use a number from the request. The manager calls the number already on file. The `agent` views leave phone numbers out, so this reads the ERP's own table, `dbo_vendors`:
 
 ```bash
-grep '^V-021,' seed-data/out/erp/vendors.csv
+python3 seed-data/query.py "SELECT name, phone FROM dbo_vendors WHERE vendor_id = 'V-021'"
 ```
 
 The numbers don't match, which is the warning sign. The bank record changes only if the supplier confirms on the number on file. Don't change anything here: the ticket was closed as `escalate`.
@@ -241,7 +241,7 @@ To find an open ticket of your own, use the list from step 1.
 Generate the data again to undo every change. The API picks up the new database without a restart.
 
 ```bash
-python3 seed-data/generate.py --sqlite seed-data/out/tickets.db
+python3 seed-data/generate.py
 ```
 
 When you finish, stop the API with Ctrl+C.
