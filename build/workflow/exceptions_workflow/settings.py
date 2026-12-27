@@ -72,7 +72,7 @@ def parts() -> Parts:
     if env.get("SQL_SERVER"):
         erp = AzureErp(env["SQL_SERVER"], env["SQL_DATABASE"], _credential())
     else:
-        erp = LocalErp(data)
+        erp = LocalErp(data / "erp.db")
     if env.get("FILES_ENDPOINT"):
         from .azure import AzureShare
 

@@ -19,11 +19,7 @@ Any step that can't go on safely stops the run and leaves a comment asking a per
 
 ## Try it without Azure
 
-Needs Python 3.11 or later. Generate the data and start the ticket API, as its [README](../../mock-ticketing-src/README.md) describes. Then, in this folder:
-
-```bash
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-```
+Needs Python 3.11 or later. At the root of the repo, run `make build`. It generates the data, starts the ticket API and installs this workflow. Then, in this folder:
 
 ```bash
 .venv/bin/python -m exceptions_workflow run --next 5
@@ -34,7 +30,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 
 Use `m.larsen@northwindtraders.example` for a draft that needs the AP manager. `decline` takes a `--note`, and `retry` continues a run that failed.
 
-Approving writes to the ticket database and to the tracker in `seed-data/out`. Run `generate.py` again and delete `state/` to start over.
+Approving writes to the ticket database and to the tracker in `seed-data/out`. Run `make clean build` at the root of the repo to start over.
 
 **With nothing configured, no model runs.** A stand-in follows simple rules that fit the seed data, so its results show that the workflow and controls work, not how good a model is.
 
@@ -45,7 +41,7 @@ Each part switches to Azure when you set its variables. You can start with the m
 | Part | Variables | Without them |
 |------|-----------|--------------|
 | Model | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL` | Offline rules |
-| ERP | `SQL_SERVER`, `SQL_DATABASE` | Generated CSV files |
+| ERP | `SQL_SERVER`, `SQL_DATABASE` | `seed-data/out/erp.db`, a SQLite database |
 | File share | `FILES_ENDPOINT` | `seed-data/out/ap-share` |
 | Invoice reader | `CONTENT_UNDERSTANDING_ENDPOINT`, optional `INVOICE_ANALYZER` | A parser for the seed layout |
 | Contract search | `SEARCH_ENDPOINT`, `SEARCH_INDEX`, optional `SEARCH_SEMANTIC_CONFIGURATION` | Keyword search over the local files |

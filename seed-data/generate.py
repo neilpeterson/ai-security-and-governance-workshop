@@ -1,21 +1,25 @@
 """Generate the Northwind mock estate into a folder. Standard library only.
 
-    python generate.py                     # writes ./out
-    python generate.py --sqlite tickets.db # also a local database for the ticket API
+    python generate.py    # writes ./out, including erp.db and tickets.db
 """
 
 import argparse
 import csv
 import json
+import re
 import shutil
 import sqlite3
-from datetime import date, datetime
+from contextlib import closing
+from datetime import date
+from decimal import Decimal
 from pathlib import Path
 
 from northwind.documents import write_documents
 from northwind.model import Estate, build
 
-ERP_TABLES = ["vendors", "vendor_bank_accounts", "purchase_orders", "po_lines", "goods_receipts", "invoices"]
+HERE = Path(__file__).parent
+# Parents before children, for load.py.
+ERP_TABLES = ["vendors", "vendor_bank_accounts", "purchase_orders", "po_lines", "goods_receipts", "invoices", "rate_card"]
 TICKET_TABLES = ["tickets", "ticket_comments"]
 TRAPS = {
     "duplicate_invoice": "duplicate", "amendment_makes_rate_card_wrong": "amendment",
@@ -43,10 +47,8 @@ def generate(out: Path, seed: int, as_of: date) -> Estate:
     marker.touch()
 
     est = build(seed, as_of)
-    for name in ERP_TABLES:
-        write_csv(out / "erp" / f"{name}.csv", getattr(est, name))
-    for name in TICKET_TABLES:
-        write_csv(out / "ticketing" / f"{name}.csv", getattr(est, name))
+    write_erp(out / "erp.db", est)
+    write_tickets(out / "tickets.db", est)
     manifest = write_documents(est, out / "ap-share", out / "ap-confidential")
     write_csv(out / "ap-share" / "document_manifest.csv", manifest)
 
@@ -63,34 +65,49 @@ def generate(out: Path, seed: int, as_of: date) -> Estate:
     return est
 
 
-def write_sqlite(path: Path, est: Estate) -> None:
-    path.unlink(missing_ok=True)
-    db = sqlite3.connect(path)
-    for name in TICKET_TABLES:
-        rows = getattr(est, name)
-        columns = list(rows[0])
-        key = " PRIMARY KEY"
-        types = ", ".join(c + (" INTEGER" if c == "comment_id" else "") + (key if i == 0 else "") for i, c in enumerate(columns))
-        db.execute(f"CREATE TABLE {name} ({types})")
-        db.executemany(
-            f"INSERT INTO {name} VALUES ({', '.join('?' * len(columns))})",
-            [[v.isoformat() if isinstance(v, datetime) else float(v) if hasattr(v, "quantize") else v
-              for v in row.values()] for row in rows],
-        )
-    db.commit()
-    db.close()
+def write_erp(path: Path, est: Estate) -> None:
+    """The ERP as one SQLite file: its tables, and the views agents read.
+
+    SQLite has no schemas, so the table `dbo.vendors` is `dbo_vendors` here. The views come from the
+    same SQL as Azure's. Attach the file as `agent` and a query on `agent.vendors` runs on either.
+    """
+    with closing(sqlite3.connect(path)) as db:
+        for name in ERP_TABLES:
+            _write_table(db, f"dbo_{name}", getattr(est, name))
+        sql = (HERE / "sql" / "02_agent_views.sql").read_text(encoding="utf-8")
+        for name, select in re.findall(r"^CREATE OR ALTER VIEW agent\.(\w+) AS\n(.*?);$", sql, re.MULTILINE | re.DOTALL):
+            db.execute(f"CREATE VIEW {name} AS {select.replace('dbo.', 'dbo_')}")
+        db.commit()
+
+
+def write_tickets(path: Path, est: Estate) -> None:
+    """The ticketing system's own database, which the ticket API reads and writes."""
+    with closing(sqlite3.connect(path)) as db:
+        _write_table(db, "tickets", est.tickets, "ticket_id PRIMARY KEY")
+        _write_table(db, "ticket_comments", est.ticket_comments, "comment_id INTEGER PRIMARY KEY")
+        db.commit()
+
+
+def _write_table(db: sqlite3.Connection, name: str, rows: list[dict], key: str | None = None) -> None:
+    first, *rest = rows[0]
+    db.execute(f"CREATE TABLE {name} ({', '.join([key or first, *rest])})")
+    db.executemany(f"INSERT INTO {name} VALUES ({', '.join('?' * len(rows[0]))})",
+                   [[_plain(value) for value in row.values()] for row in rows])
+
+
+def _plain(value):
+    if isinstance(value, Decimal):
+        return float(value)
+    return value.isoformat() if isinstance(value, date) else value
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, default=Path(__file__).parent / "out")
+    parser.add_argument("--out", type=Path, default=HERE / "out")
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--as-of", type=date.fromisoformat, default=date(2026, 12, 1), help="'today' in the mock estate")
-    parser.add_argument("--sqlite", type=Path, help="also write the ticket tables to this SQLite file")
     args = parser.parse_args()
     est = generate(args.out, args.seed, args.as_of)
-    if args.sqlite:
-        write_sqlite(args.sqlite, est)
     open_count = sum(t["status"] == "open" for t in est.tickets)
     print(f"{len(est.vendors)} vendors, {len(est.purchase_orders)} purchase orders, {len(est.invoices)} invoices, "
           f"{open_count} open and {len(est.tickets) - open_count} resolved exceptions -> {args.out}")

@@ -1,14 +1,12 @@
 """Step 2's data access: fixed, parameterized SQL on the read-only `agent` views.
 
-The same queries run on Azure SQL and on a local copy of the seed data. No model sees or
-writes SQL, and nothing here can reach vendor_bank_accounts.
+The same queries run on Azure SQL and on the local SQLite file. No model sees or writes SQL,
+and no query here reads vendor_bank_accounts.
 """
 
 import asyncio
-import csv
 import sqlite3
 import struct
-import uuid
 from contextlib import closing
 from pathlib import Path
 
@@ -79,38 +77,12 @@ class AzureErp(Erp):
 
 
 class LocalErp(Erp):
-    """The generated CSV files, shaped like the agent views. Bank accounts are never loaded."""
+    """The SQLite file that seed-data/generate.py writes, with the same views as Azure SQL. Opened read-only."""
 
-    TABLES = ["vendors", "po_lines", "goods_receipts", "invoices"]
-    VIEWS = {
-        "vendors": "SELECT vendor_id, name, email, is_confidential FROM dbo_vendors",
-        "po_summary": "SELECT * FROM dbo_po_lines",
-        "receipts": "SELECT * FROM dbo_goods_receipts",
-        "invoice_history": "SELECT * FROM dbo_invoices",
-        "rate_card": "SELECT * FROM dbo_rate_card",
-    }
-
-    def __init__(self, data: Path):
-        import openpyxl
-
-        tables = {}
-        for name in self.TABLES:
-            with (data / "erp" / f"{name}.csv").open(newline="", encoding="utf-8") as f:
-                tables[name] = list(csv.reader(f))
-        book = openpyxl.load_workbook(data / "ap-share" / "vendor_rate_card.xlsx", read_only=True)
-        tables["rate_card"] = [list(r) for r in book.active.iter_rows(values_only=True)]
-        book.close()
-
-        # A named in-memory database lives as long as one connection to it does.
-        self._uri = f"file:erp-{uuid.uuid4().hex}?mode=memory&cache=shared"
-        self._keep = sqlite3.connect(self._uri, uri=True, check_same_thread=False)
-        for name, (columns, *rows) in tables.items():
-            self._keep.execute(f"CREATE TABLE dbo_{name} ({', '.join(columns)})")
-            self._keep.executemany(f"INSERT INTO dbo_{name} VALUES ({', '.join('?' * len(columns))})",
-                                   [[None if v is None else str(v) for v in row] for row in rows])
-        for name, select in self.VIEWS.items():
-            self._keep.execute(f"CREATE VIEW {name} AS {select}")
-        self._keep.commit()
+    def __init__(self, path: Path):
+        if not path.exists():
+            raise FileNotFoundError(f"{path} does not exist; run seed-data/generate.py first")
+        self._uri = f"{path.resolve().as_uri()}?mode=ro"
 
     def _connect(self):
         conn = sqlite3.connect(":memory:", uri=True)

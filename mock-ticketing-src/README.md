@@ -15,7 +15,7 @@ Resolving a ticket needs a cause, resolution, reason, `recommended_by` and `appr
 
 ## Run locally
 
-Needs Python 3.11 or later. First generate a local database with `python3 generate.py --sqlite out/tickets.db` in `seed-data`, then:
+Needs Python 3.11 or later. First generate a local database with `python3 generate.py` in `seed-data`, then:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt

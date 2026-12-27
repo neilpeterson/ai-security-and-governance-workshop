@@ -35,7 +35,9 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 
 ### 1. Deploy Northwind's systems
 
-You need:
+To run everything on your own computer with no Azure account, use `make build` and follow [the local guide](northwind-example/simulate-locally.md). `make clean` stops it and deletes the data.
+
+To deploy to Azure, you need:
 
 - An Azure subscription where you can create resources and role assignments
 - The [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), signed in with `az login`
