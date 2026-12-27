@@ -65,7 +65,7 @@ Understand the work, separate steps that need intelligence from those that are m
 
 # Create an agent (5)
 
-- Build the parts that need no model first, with stand-ins for every outside system. Then swap in one real service at a time.
+- Build the parts that need no model first. Connect one service at a time and check each alone before you run the whole path.
 - Pass one typed record between steps. It becomes the audit trail and the test data.
 - "A person takes over" is a normal ending, not an error.
 - RAG: split by clause, store vendor and group with the text, and let code set the filter. The model picks only the search words.

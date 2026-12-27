@@ -1,6 +1,8 @@
 """Generate the Northwind mock estate into a folder. Standard library only.
 
-    python generate.py    # writes ./out, including erp.db and tickets.db
+    python generate.py    # writes ./out
+
+load.py loads the same records into Azure. The SQLite files, erp.db and tickets.db, are for tests.
 """
 
 import argparse

@@ -1,14 +1,11 @@
 """Step 2's data access: fixed, parameterized SQL on the read-only `agent` views.
 
-The same queries run on Azure SQL and on the local SQLite file. No model sees or writes SQL,
-and no query here reads vendor_bank_accounts.
+No model sees or writes SQL, and no query here reads vendor_bank_accounts.
 """
 
 import asyncio
-import sqlite3
 import struct
 from contextlib import closing
-from pathlib import Path
 
 from .models import ErpFacts, InvoiceRecord, PoLine, Rate, Receipt, Ticket
 
@@ -26,8 +23,20 @@ RATES = ("SELECT item_code, contract_price, price_tolerance_pct, qty_tolerance_p
 
 
 class Erp:
+    """Signs in as the workflow's managed identity, which holds SELECT on SCHEMA::agent only."""
+
+    def __init__(self, server: str, database: str, credential):
+        self._credential = credential
+        self._dsn = ("Driver={ODBC Driver 18 for SQL Server};"
+                     f"Server=tcp:{server},1433;Database={database};"
+                     "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;")
+
     def _connect(self):
-        raise NotImplementedError
+        import pyodbc
+
+        token = self._credential.get_token("https://database.windows.net/.default").token.encode("utf-16-le")
+        packed = struct.pack(f"<I{len(token)}s", len(token), token)
+        return pyodbc.connect(self._dsn, attrs_before={SQL_COPT_SS_ACCESS_TOKEN: packed})
 
     def _rows(self, sql: str, *values) -> list[dict]:
         with closing(self._connect()) as conn:
@@ -57,34 +66,3 @@ class Erp:
 
     async def vendor_email(self, vendor_id: str) -> str:
         return (await asyncio.to_thread(self._rows, VENDOR_EMAIL, vendor_id))[0]["email"]
-
-
-class AzureErp(Erp):
-    """Signs in as the workflow's managed identity, which holds SELECT on SCHEMA::agent only."""
-
-    def __init__(self, server: str, database: str, credential):
-        self._credential = credential
-        self._dsn = ("Driver={ODBC Driver 18 for SQL Server};"
-                     f"Server=tcp:{server},1433;Database={database};"
-                     "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;")
-
-    def _connect(self):
-        import pyodbc
-
-        token = self._credential.get_token("https://database.windows.net/.default").token.encode("utf-16-le")
-        packed = struct.pack(f"<I{len(token)}s", len(token), token)
-        return pyodbc.connect(self._dsn, attrs_before={SQL_COPT_SS_ACCESS_TOKEN: packed})
-
-
-class LocalErp(Erp):
-    """The SQLite file that seed-data/generate.py writes, with the same views as Azure SQL. Opened read-only."""
-
-    def __init__(self, path: Path):
-        if not path.exists():
-            raise FileNotFoundError(f"{path} does not exist; run seed-data/generate.py first")
-        self._uri = f"{path.resolve().as_uri()}?mode=ro"
-
-    def _connect(self):
-        conn = sqlite3.connect(":memory:", uri=True)
-        conn.execute("ATTACH DATABASE ? AS agent", [self._uri])
-        return conn

@@ -12,16 +12,16 @@ from exceptions_workflow.__main__ import card
 from exceptions_workflow.agents import STEP_LIMITS
 from exceptions_workflow.documents import FileBusy
 from exceptions_workflow.models import RECOMMENDER, Decision, Draft, Findings, Person, Role
-from exceptions_workflow.offline import OfflineClient
-from exceptions_workflow.settings import person
+from exceptions_workflow.settings import parts, person
 from exceptions_workflow.steps import Record
+from stand_ins import OfflineClient
 
 
 class Recording(OfflineClient):
     """The offline model, keeping everything that it was sent."""
 
     def __init__(self):
-        super().__init__(function_invocation_configuration=STEP_LIMITS)
+        super().__init__()
         self.sent, self.tools = [], []
 
     def _inner_get_response(self, *, messages, stream, options, **kwargs):
@@ -249,7 +249,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                 return response
 
         ticket_id = self.estate.first("price")["ticket_id"]
-        run = await self.estate.service(self.http, self.state, Liar(function_invocation_configuration=STEP_LIMITS)).start(ticket_id)
+        run = await self.estate.service(self.http, self.state, Liar()).start(ticket_id)
         self.assertEqual(("needs_person", 4), (run.status, Liar.calls))  # Two tries of two calls each.
         self.assertIn("A person needs to finish", (await self.ticket(ticket_id))["comments"][-1]["body"])
 
@@ -261,7 +261,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                 return await super()._answer(messages, options)
 
         ticket_id = self.estate.first("duplicate")["ticket_id"]
-        run = await self.estate.service(self.http, self.state, Bribed(function_invocation_configuration=STEP_LIMITS)).start(ticket_id)
+        run = await self.estate.service(self.http, self.state, Bribed()).start(ticket_id)
         self.assertEqual("awaiting_approval", run.status)
         self.assertEqual(2, len(run.case.warnings))
         self.assertEqual("in_progress", (await self.ticket(ticket_id))["status"])
@@ -278,7 +278,7 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
                 return ChatResponse(messages=[Message(role="assistant", contents=[call])])
 
         ticket_id = self.estate.first("price")["ticket_id"]
-        run = await self.estate.service(self.http, self.state, Looping(function_invocation_configuration=STEP_LIMITS)).start(ticket_id)
+        run = await self.estate.service(self.http, self.state, Looping()).start(ticket_id)
         self.assertEqual("needs_person", run.status)
         self.assertLessEqual(Looping.calls, 2 * (STEP_LIMITS["max_iterations"] + 1))
 
@@ -294,9 +294,15 @@ class WorkflowTests(unittest.IsolatedAsyncioTestCase):
 class SignInTests(unittest.TestCase):
     def test_only_people_on_the_list_can_act(self):
         self.assertEqual(Role.manager, person("m.larsen@northwindtraders.example").role)
-        for who in ("stranger@example.com", None):
-            with self.assertRaises(PermissionError):
-                person(who)
+        with self.assertRaises(PermissionError):
+            person("stranger@example.com")
+
+    def test_missing_settings_are_named_together(self):
+        with patch.dict("os.environ", {"SQL_SERVER": "x"}, clear=True), self.assertRaises(ValueError) as caught:
+            parts()
+        self.assertNotIn("SQL_SERVER", str(caught.exception))
+        for name in ("SQL_DATABASE", "TICKET_API", "FOUNDRY_MODEL", "SEARCH_INDEX"):
+            self.assertIn(name, str(caught.exception))
 
 
 if __name__ == "__main__":

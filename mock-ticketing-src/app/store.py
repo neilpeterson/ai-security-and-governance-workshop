@@ -1,4 +1,4 @@
-"""Ticket storage: Azure SQL when deployed, SQLite for local runs and tests.
+"""Ticket storage: Azure SQL when deployed, SQLite for tests.
 
 Both use the same queries. SQLite attaches its file as `ticketing` so that the
 schema-qualified names resolve in either engine.
@@ -138,6 +138,4 @@ class AzureSqlStore(Store):
 
 
 def from_environment() -> Store:
-    if path := os.environ.get("TICKETS_SQLITE"):
-        return SqliteStore(path)
     return AzureSqlStore(os.environ["SQL_SERVER"], os.environ["SQL_DATABASE"])
