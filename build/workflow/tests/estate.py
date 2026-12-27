@@ -4,6 +4,7 @@ import csv
 import sys
 import tempfile
 from collections import defaultdict
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -18,11 +19,8 @@ from app.store import SqliteStore  # noqa: E402
 from generate import generate  # noqa: E402
 
 from exceptions_workflow import settings  # noqa: E402
-from exceptions_workflow.agents import STEP_LIMITS  # noqa: E402
-from exceptions_workflow.documents import LocalContractSearch, LocalShare, TextInvoiceReader  # noqa: E402
-from exceptions_workflow.erp import LocalErp  # noqa: E402
 from exceptions_workflow.models import Person, Role  # noqa: E402
-from exceptions_workflow.offline import OfflineClient  # noqa: E402
+import stand_ins  # noqa: E402
 
 CLERK = Person(name="b.chen", role=Role.clerk, sign_in="b.chen@northwindtraders.example")
 MANAGER = Person(name="m.larsen", role=Role.manager, sign_in="m.larsen@northwindtraders.example")
@@ -42,9 +40,8 @@ class Estate:
         for a in self.answers:
             if a["state"] == "open":
                 self.open[a["kind"]].append(a)
-        self.erp = LocalErp(self.data / "erp.db")
-        self.contracts = LocalContractSearch(self.data)
-        self.share = LocalShare(self.data / "ap-share")
+        self.parts = stand_ins.parts(self.data)
+        self.erp, self.share, self.contracts = self.parts.erp, self.parts.share, self.parts.contracts
 
     def first(self, kind: str, role: str = "ap_clerk") -> dict:
         """The first open exception of a kind. Tests that write each use a different kind or index."""
@@ -55,9 +52,8 @@ class Estate:
 
     def service(self, http, state: Path, client=None, **parts):
         """A new service, as after a restart, over whatever is already in the state folder."""
-        chosen = {"erp": self.erp, "share": self.share, "reader": TextInvoiceReader(), "contracts": self.contracts,
-                  "client": client or OfflineClient(function_invocation_configuration=STEP_LIMITS)} | parts
-        return settings.service(settings.Parts(**chosen), http, state)
+        chosen = parts | ({"client": client} if client else {})
+        return settings.service(replace(self.parts, **chosen), http, state)
 
     def close(self):
         app.dependency_overrides.clear()

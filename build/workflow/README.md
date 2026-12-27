@@ -17,42 +17,34 @@ flowchart TD
 
 Any step that can't go on safely stops the run and leaves a comment asking a person to finish the ticket.
 
-## Try it without Azure
+## Run it
 
-Needs Python 3.11 or later. At the root of the repo, run `make build`. It generates the data, starts the ticket API and installs this workflow. Then, in this folder:
+It runs on your computer and uses Azure for everything else. [Guide 5](../../docs/5-create-an-agent.md) creates each service and shows where every value comes from. At the root of the repo, `make build` deploys Northwind's systems and installs this workflow. It needs Python 3.11 or later and the [ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server).
+
+| Part | Variables |
+|------|-----------|
+| ERP | `SQL_SERVER`, `SQL_DATABASE` |
+| File share | `FILES_ENDPOINT` |
+| Ticket API | `TICKET_API` |
+| Model | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL` |
+| Contract search | `SEARCH_ENDPOINT`, `SEARCH_INDEX`, optional `SEARCH_SEMANTIC_CONFIGURATION` |
+| Invoice reader | `CONTENT_UNDERSTANDING_ENDPOINT`, optional `INVOICE_ANALYZER` |
+
+Run `create-index` and `create-analyzer` once each. Then, in this folder:
 
 ```bash
 .venv/bin/python -m exceptions_workflow run --next 5
 .venv/bin/python -m exceptions_workflow pending
-.venv/bin/python -m exceptions_workflow show <ticket> --as b.chen@northwindtraders.example
-.venv/bin/python -m exceptions_workflow approve <ticket> --as b.chen@northwindtraders.example
+.venv/bin/python -m exceptions_workflow show <ticket>
+.venv/bin/python -m exceptions_workflow approve <ticket>
 ```
 
-Use `m.larsen@northwindtraders.example` for a draft that needs the AP manager. `decline` takes a `--note`, and `retry` continues a run that failed.
+`decline` takes a `--note`, and `retry` continues a run that failed.
 
-Approving writes to the ticket database and to the tracker in `seed-data/out`. Run `make clean build` at the root of the repo to start over.
-
-**With nothing configured, no model runs.** A stand-in follows simple rules that fit the seed data, so its results show that the workflow and controls work, not how good a model is.
-
-## Use Azure
-
-Each part switches to Azure when you set its variables. You can start with the model alone and keep everything else local.
-
-| Part | Variables | Without them |
-|------|-----------|--------------|
-| Model | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL` | Offline rules |
-| ERP | `SQL_SERVER`, `SQL_DATABASE` | `seed-data/out/erp.db`, a SQLite database |
-| File share | `FILES_ENDPOINT` | `seed-data/out/ap-share` |
-| Invoice reader | `CONTENT_UNDERSTANDING_ENDPOINT`, optional `INVOICE_ANALYZER` | A parser for the seed layout |
-| Contract search | `SEARCH_ENDPOINT`, `SEARCH_INDEX`, optional `SEARCH_SEMANTIC_CONFIGURATION` | Keyword search over the local files |
-| Ticket API | `TICKET_API` | `http://localhost:8080` |
-
-- Sign-in is Entra only, through `DefaultAzureCredential`. There are no keys.
-- Run `create-analyzer` once before using Content Understanding.
-- Run `create-index` once to load the contracts and policy into Azure AI Search. Set `SEARCH_SEMANTIC_CONFIGURATION=clauses` to use its semantic ranking.
-- [Guide 5](../../docs/5-create-an-agent.md) has the commands that create each service.
-- If the estate was deployed before this workflow existed, run `deploy.sh` again. It adds the vendor email to the `agent.vendors` view and leaves your data alone.
-- With SQL or the file share on Azure, `--as` is refused. The approver is whoever is signed in with `az login`, looked up in [people.json](people.json).
+- **Sign-in is Entra only**, through `DefaultAzureCredential`. There are no keys.
+- **The approver is whoever is signed in with `az login`**, looked up in [people.json](people.json). Set `PEOPLE_FILE` to use your own copy.
+- **To start over**, run `make reset` at the root of the repo. It puts Northwind's data back and deletes the drafts.
+- If the estate was deployed before this workflow existed, run `make build` again. It adds the vendor email to the `agent.vendors` view and leaves your SQL data alone.
 
 ## Where each control lives
 
@@ -85,5 +77,7 @@ Drafts and checkpoints are kept in `state/`, one folder per ticket, because the 
 ```bash
 .venv/bin/python -m unittest discover -t . tests
 ```
+
+The tests need no Azure and no model. [stand_ins.py](stand_ins.py) replaces each service with a small local version, and the workflow never imports it. Simple rules stand in for the model, so the tests show that the workflow and controls work, not how good a model is.
 
 The tests generate an estate, run the real ticket API over it and compare results with the answer key. They cover all five traps, restarts, retries, and models that invent citations or draft the wrong outcome.

@@ -13,20 +13,11 @@ Resolving a ticket needs a cause, resolution, reason, `recommended_by` and `appr
 
 **The API does not authenticate callers.** Names in requests are taken on trust, and the IP allow list is the only control until the API goes behind API Management in module 3.3.
 
-## Run locally
+## Test
 
-Needs Python 3.11 or later. First generate a local database with `python3 generate.py` in `seed-data`, then:
+The tests use a small SQLite database, so they need no Azure. Run `make test` at the root of the repo for every test, or only these:
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-```
-
-```bash
-TICKETS_SQLITE=../seed-data/out/tickets.db .venv/bin/uvicorn app.main:app --port 8080
-```
-
-## Test
-
-```bash
 .venv/bin/python -m unittest discover -t . tests
 ```

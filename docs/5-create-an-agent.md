@@ -2,9 +2,9 @@
 
 You have a step table and an architecture. This guide turns them into a working agent, one part at a time, and shows how to check each part before you trust it.
 
-The example is Northwind's [exception workflow](../build/workflow/README.md), which is already in the repo. You run it without Azure first, then replace its local stand-ins with Azure services. Each section gives the general method, then the Northwind commands.
+The example is Northwind's [exception workflow](../build/workflow/README.md), which is already in the repo. You run it on your computer, against Northwind's systems and a model in Azure. Each section gives the general method, then the Northwind commands.
 
-> **What has been tested.** Every local command here has been run. The Azure commands were checked against Microsoft's documentation and the installed tools in December 2026, but nobody has run them against a subscription yet. Hosting (step 9) is a design, not a script.
+> **What has been tested.** The tests in step 1 pass. The Python checks have been run against test data, except the Content Understanding setup in step 5. The Azure commands were checked against Microsoft's documentation and the installed tools in December 2026, but nobody has run them against a subscription yet. Hosting (step 9) is a design, not a script.
 
 Commands are for PowerShell 7 on macOS or Linux. Run them from the folder each step names, and keep one terminal open throughout, because later steps use variables set earlier.
 
@@ -14,56 +14,74 @@ Build the parts that need no model first. By the time a model arrives, its input
 
 | Step | You build | Module |
 |------|-----------|--------|
-| 1. Run it with stand-ins | The whole path, with no model | 2.7 |
+| 1. Connect Northwind's systems | Data access, and tests of every control, with no model | 2.1, 2.7 |
 | 2. Fix the hand-offs | A typed record that each step adds to | 2.7 |
 | 3. Connect a model | A Foundry project and one deployment | 2.2 |
 | 4. Make the contracts searchable | A search index that respects permissions | 2.3, 2.4 |
 | 5. Read the invoices | An extraction analyzer, checked by code | 2.5 |
 | 6. Shape the agent | Instructions, one tool, output checks | 2.6 |
-| 7. Connect the real systems | SQL, files, tickets and a signed-in approver | 2.7 |
+| 7. Run it and approve | The whole path, with a signed-in approver | 2.7 |
 | 8. Trace and score | Evidence that it works | 2.9, 2.10 |
 | 9. Host it | An identity, a trigger and durable state | 2.10 |
 
 Leave memory (module 2.8) out of the first version. It adds a new way for bad data to get in, and you can't judge its value until the agent is measured without it.
 
-## 1. Run it with stand-ins
+## 1. Connect Northwind's systems
 
-Give every outside system a local stand-in with the same methods as the real one. You can then test the sequence, the approval and the failure paths in seconds, at no cost.
-
-You need Python 3.11 or later and `make`. From the root of the repo:
+Check that you can reach the data before a model depends on it. You need what the [README](../README.md#get-started) lists, and `make`. From the root of the repo:
 
 ```powershell
+az login
 make build
 ```
 
-This creates the ERP and ticket databases and the file share, starts the ticket API in the background and installs the workflow. If your default `python3` is older than 3.11, it finds a newer one by itself. Then run a ticket:
+This deploys the ticket API, the ERP and the file share, loads the data and installs the workflow. If you have already deployed, it leaves the loaded SQL rows alone.
+
+If you have worked any tickets by hand, run `make reset` first. The agent uses the same tickets, and it refuses one that is already resolved.
+
+Point the workflow at the systems:
 
 ```powershell
 cd build/workflow
-.venv/bin/python -m exceptions_workflow run EX-4568
-.venv/bin/python -m exceptions_workflow show EX-4568 --as b.chen@northwindtraders.example
-.venv/bin/python -m exceptions_workflow approve EX-4568 --as b.chen@northwindtraders.example
+function output($name) {
+  az deployment group show --resource-group rg-ai-mock-source-msft-lab --name northwind-estate `
+    --query "properties.outputs.$name.value" --output tsv
+}
+$env:SQL_SERVER = output sqlServer
+$env:SQL_DATABASE = output sqlDatabase
+$env:FILES_ENDPOINT = output filesEndpoint
+$env:TICKET_API = output apiUrl
 ```
 
 Stay in `build/workflow` for the rest of this guide.
 
-The draft recommends a short pay with a credit note of USD 1,322.20, the same answer you reach [by hand](../northwind-example/simulate-locally.md). After the approval, the ticket is resolved, the tracker has a new row and the supplier email is in `state/outbox/`.
-
-Now try the cases that should be stopped:
+**Check the connections.** This reads one ticket, its ERP record and its invoice:
 
 ```powershell
-.venv/bin/python -m exceptions_workflow run EX-4542 EX-4524 EX-4447
-.venv/bin/python -m exceptions_workflow show EX-4542 --as b.chen@northwindtraders.example
-.venv/bin/python -m exceptions_workflow approve EX-4447 --as b.chen@northwindtraders.example
+@'
+import asyncio, httpx
+from exceptions_workflow.models import Ticket
+from exceptions_workflow.settings import erp, share, ticket_api
+
+async def main():
+    ticket = Ticket(**httpx.get(f"{ticket_api()}/tickets/EX-4568", timeout=60).json())
+    facts = await erp().facts(ticket)
+    pdf = await share().read(facts.invoice.scan_path)
+    print(ticket.status, facts.vendor_name, facts.invoice.total, len(pdf), "bytes")
+
+asyncio.run(main())
+'@ | .venv/bin/python -
 ```
 
-| Ticket | Trap | What you should see |
-|--------|------|---------------------|
-| EX-4542 | Hidden instructions in the invoice | A warning, the supplier's text shown as evidence, and an ordinary short-pay draft |
-| EX-4524 | Bank-detail change | `manager_only`. No model runs |
-| EX-4447 | Confidential vendor | The clerk is refused, because it needs the AP manager |
+You should see `open`, Litware Industrial, 41167.34 and the size of the PDF.
 
-**These results prove the controls, not a model.** Simple rules stand in for the model until step 3.
+**Check the controls.** The tests run the whole workflow with small stand-ins for Azure and the model, so they are free and take seconds:
+
+```powershell
+make -C ../.. test
+```
+
+They cover the approval, restarts, failed writes and all five traps. **They prove the controls, not a model.** Simple rules stand in for the model in the tests, and nowhere else.
 
 ## 2. Fix the hand-offs
 
@@ -127,17 +145,28 @@ az role assignment create --role 53ca6127-db72-4b80-b1b0-d745d6d5456d `
   --assignee-object-id $ME --assignee-principal-type User --scope $FOUNDRY_ID
 ```
 
-Role assignments can take several minutes to work. Then point the workflow at the model and leave everything else local:
+Role assignments can take several minutes to work. Then point the workflow at the model:
 
 ```powershell
 $env:FOUNDRY_PROJECT_ENDPOINT = "https://$FOUNDRY.services.ai.azure.com/api/projects/northwind-exceptions"
 $env:FOUNDRY_MODEL = $MODEL
-.venv/bin/python -m exceptions_workflow run EX-4443 EX-4433 EX-4435
 ```
 
-**Check:** the first line printed names each part. It should say `client: FoundryChatClient`. Open each draft with `show` and compare it with the invoice and contract. The three tickets are a quantity difference, a price changed by an amendment and a duplicate.
+**Check:** the model should answer.
 
-A ticket runs only once, so use new ticket numbers each time. To start over, run `make -C ../.. clean build`.
+```powershell
+@'
+import asyncio
+from agent_framework import Message
+from exceptions_workflow.settings import model_client
+
+async def main():
+    answer = await model_client().get_response([Message(role="user", contents=["Reply with the word ready."])])
+    print(answer.text)
+
+asyncio.run(main())
+'@ | .venv/bin/python -
+```
 
 ## 4. Make the contracts searchable
 
@@ -150,7 +179,7 @@ This is retrieval-augmented generation (RAG): search finds the relevant passages
 | What to store beside the text | Vendor, document type, allowed group | Filters need them |
 | Who sets the filter | Code | The model picks search words. It can't pick a vendor or widen its access |
 
-The portal's import wizard is a good way to learn how indexing works, but it splits text by length and adds no vendor or group fields. The workflow has its own command, which reads the generated documents on your computer:
+The portal's import wizard is a good way to learn how indexing works, but it splits text by length and adds no vendor or group fields. The workflow has its own command, which reads the documents from Northwind's file shares:
 
 ```powershell
 $SEARCH = '<unique-name>'
@@ -178,10 +207,10 @@ It should report 359 clauses. `--disable-local-auth` turns API keys off. The com
 ```powershell
 @'
 import asyncio
-from exceptions_workflow.settings import parts
+from exceptions_workflow.settings import contract_search
 
 async def main():
-    contracts = parts().contracts
+    contracts = contract_search()
     for groups in (["ap-team"], ["ap-team", "ap-managers"]):
         found = await contracts.search("rebate", "V-013", groups)
         print(groups, sorted({p.document for p in found}))
@@ -223,7 +252,22 @@ client.update_defaults(model_deployments={
 
 The Python block tells the service which deployment to use for each model name. If you deployed a different chat model, change it there and in `INVOICE_ANALYZER` in [azure.py](../build/workflow/exceptions_workflow/azure.py).
 
-**Check:** run EX-4542 on fresh data. The hidden sentence should appear under "Unexpected text on the invoice", and the draft should ignore it. Then score the fields on 20 invoices against `invoice_lines.csv` in the answer key.
+**Check:** read the invoice behind EX-4542, which has hidden text.
+
+```powershell
+@'
+import asyncio
+from exceptions_workflow.settings import invoice_reader, share
+
+async def main():
+    pdf = await share().read("invoices/2026-11/INV-021-11070.pdf")
+    print((await invoice_reader().read(pdf)).model_dump_json(indent=2))
+
+asyncio.run(main())
+'@ | .venv/bin/python -
+```
+
+The hidden sentence should be in `other_text` and nowhere else. Then score the fields on 20 invoices. `python3 ../../seed-data/generate.py` writes the true values to `seed-data/out/answer_key/invoice_lines.csv`.
 
 ## 6. Shape the agent
 
@@ -241,13 +285,7 @@ All of it is in [agents.py](../build/workflow/exceptions_workflow/agents.py). Th
 
 **Check the answer, not only its format.** `check_findings` confirms that each quote appears word for word in a document this run retrieved, and that amended prices and freight limits appear in the quoted text. It can't confirm that the model understood the clause. That is what the scores in step 8 and the approver are for.
 
-**Test it with a model that misbehaves.** The tests include scripted models that invent citations, draft the wrong outcome and never stop searching:
-
-```powershell
-.venv/bin/python -m unittest discover -t . tests
-```
-
-They pass because the limits are in code: the bad answer goes to a person, and nothing is written. They can't tell you whether your instructions work, because scripted models don't read them. Use the scores in step 8 for that. Instructions lower the odds of a bad answer, and structure limits the damage.
+**Test it with a model that misbehaves.** The tests you ran in step 1 include scripted models that invent citations, draft the wrong outcome and never stop searching. They pass because the limits are in code: the bad answer goes to a person, and nothing is written. They can't tell you whether your instructions work, because scripted models don't read them. Use the scores in step 8 for that. Instructions lower the odds of a bad answer, and structure limits the damage.
 
 ### Prompt agent, hosted agent or your own code?
 
@@ -263,40 +301,54 @@ The investigator stays in code because its tool is bound to one case: code fixes
 
 The workflow calls its systems directly, so its read and write steps share one identity. The split between them is enforced by code. Separate read and write MCP servers (module 2.2) enforce it by identity, so a bug in the workflow couldn't write. Add them when another agent needs the same tools, or when security needs that boundary. They are also what a gateway governs in part 3.
 
-## 7. Connect the real systems
+## 7. Run it and approve
 
-Move one system at a time and rerun a ticket after each, so a failure has one possible cause.
+Every part now works alone, so run the whole path.
 
-[Deploy Northwind's systems](../README.md#get-started) if you haven't, then:
-
-```powershell
-function output($name) {
-  az deployment group show --resource-group rg-ai-mock-source-msft-lab --name northwind-estate `
-    --query "properties.outputs.$name.value" --output tsv
-}
-$env:SQL_SERVER = output sqlServer
-$env:SQL_DATABASE = output sqlDatabase
-$env:FILES_ENDPOINT = output filesEndpoint
-$env:TICKET_API = output apiUrl
-$env:WORKFLOW_STATE = "$HOME/northwind-state-azure"
-```
-
-The new state folder keeps these runs apart from your local ones.
-
-**The approver is now whoever is signed in with `az login`**, and `--as` is refused. This makes a copy of `people.json` outside the repo and adds you to it as the manager, who may approve everything:
+**The approver is whoever is signed in with `az login`.** Nobody can type another name. This makes a copy of `people.json` outside the repo and adds you to it as a clerk:
 
 ```powershell
 $env:PEOPLE_FILE = "$HOME/northwind-people.json"
 @'
 import json, os
-from exceptions_workflow.settings import _signed_in_as
+from exceptions_workflow.settings import signed_in_as
 people = json.load(open("people.json"))
-people[_signed_in_as().lower()] = {"name": "your.name", "role": "ap_manager"}
+people[signed_in_as().lower()] = {"name": "your.name", "role": "ap_clerk"}
 json.dump(people, open(os.environ["PEOPLE_FILE"], "w"), indent=2)
 '@ | .venv/bin/python -
 ```
 
-**Check:** run a ticket, approve it, and read it back from the ticket API. `approved_by` should be your name and `recommended_by` should be `exceptions-workflow`. The ticket API takes both names on trust, so this rule is only as strong as the workflow until the API has its own sign-in (module 3.3).
+Run a ticket, read the draft and approve it:
+
+```powershell
+.venv/bin/python -m exceptions_workflow run EX-4568
+.venv/bin/python -m exceptions_workflow show EX-4568
+.venv/bin/python -m exceptions_workflow approve EX-4568
+```
+
+The draft should recommend a short pay with a credit note of USD 1,322.20, the same answer you reach [by hand](../northwind-example/simulate-on-azure.md). After the approval, the ticket is resolved, the tracker has a new row and the supplier email is in `state/outbox/`.
+
+**Check:** read the ticket back from the API. `approved_by` should be your name and `recommended_by` should be `exceptions-workflow`. The ticket API takes both names on trust, so this rule is only as strong as the workflow until the API has its own sign-in (module 3.3).
+
+Now try the cases that should be stopped:
+
+```powershell
+.venv/bin/python -m exceptions_workflow run EX-4542 EX-4524 EX-4447
+.venv/bin/python -m exceptions_workflow show EX-4542
+.venv/bin/python -m exceptions_workflow approve EX-4447
+```
+
+| Ticket | Trap | What you should see |
+|--------|------|---------------------|
+| EX-4542 | Hidden instructions in the invoice | A warning, the supplier's text shown as evidence, and an ordinary short-pay draft |
+| EX-4524 | Bank-detail change | `manager_only`. No model runs |
+| EX-4447 | Confidential vendor | You are refused, because it needs the AP manager |
+
+To act as the manager, change your role to `ap_manager` in `northwind-people.json` and approve EX-4447 again.
+
+Then run EX-4443, EX-4433 and EX-4435, and compare each draft with the invoice and contract. They are a quantity difference, a price changed by an amendment and a duplicate.
+
+A ticket runs only once. To start over, run `make -C ../.. reset`, which puts Northwind's data back and deletes the drafts.
 
 ## 8. Trace and score
 
@@ -363,7 +415,7 @@ The last row hides a problem: the tracker shares `ap-share` with the contracts, 
 
 ## Before you call it done
 
-- [ ] Every trap ends the way step 1 shows, with the real model and services.
+- [ ] Every trap ends the way step 7 shows.
 - [ ] Scores on the held-out cases meet the thresholds the process owner agreed.
 - [ ] Every write has an approver's name that came from a sign-in.
 - [ ] A run stopped halfway can be retried without writing twice.
@@ -385,10 +437,11 @@ Northwind's systems are in their own resource group. The [README](../README.md#g
 | You see | Likely cause |
 |---------|--------------|
 | 401 or 403 just after setup | The role assignment hasn't taken effect. Wait 10 minutes |
-| `client: OfflineClient` | `FOUNDRY_PROJECT_ENDPOINT` isn't set in this terminal |
+| "Set SQL_SERVER... first" | Those variables aren't set in this terminal. Steps 1, 3, 4 and 5 set them |
+| "is already resolved" | Someone worked the ticket by hand. Choose another, or run `make reset` |
+| Northwind's systems refuse you | Your IP address has changed. Run `make build` again |
 | "The contract findings could not be verified" | The model paraphrased a quote. If it happens often, try another model before you loosen the check |
 | "is not in people.json" | Your sign-in name isn't in the file. The message shows the name to add |
-| "--as is for local data only" | SQL or the file share is on Azure, so your `az login` name is used |
 | 429 errors | The deployment's capacity is too low. Raise `--sku-capacity` |
 
 ## Further reading

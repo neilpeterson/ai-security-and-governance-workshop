@@ -8,10 +8,10 @@ from unittest import mock
 from . import estate as e
 from exceptions_workflow.agents import check_findings
 from exceptions_workflow.azure import AzureContractSearch, create_contract_index, to_invoice_fields
-from exceptions_workflow.documents import TextInvoiceReader
 from exceptions_workflow.models import (AmendedPrice, Case, Citation, Findings, FreightTerm, InvoiceFields, InvoiceLine,
                                         Role, Terms, Ticket)
 from exceptions_workflow.variance import approver_role, calculate, invoice_problems
+from stand_ins import TextInvoiceReader
 
 NO_FREIGHT = FreightTerm(status="not_billed", limit_usd=None, citation=None)
 
@@ -157,7 +157,8 @@ class StepTests(unittest.IsolatedAsyncioTestCase):
               mock.patch("azure.search.documents.SearchClient") as search):
             search.return_value.upload_documents.side_effect = lambda docs: [
                 SimpleNamespace(key=d["id"], succeeded=True) for d in docs]
-            count = create_contract_index("https://example.search.windows.net", "contracts", None, self.estate.data)
+            count = create_contract_index("https://example.search.windows.net", "contracts", None,
+                                          lambda share, path: (self.estate.data / share / path).read_bytes())
         index = indexes.return_value.create_index.call_args.args[0]
         entries = search.return_value.upload_documents.call_args.args[0]
         fields = {f.name: f for f in index.fields}

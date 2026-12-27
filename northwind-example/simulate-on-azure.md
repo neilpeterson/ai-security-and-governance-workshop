@@ -1,6 +1,6 @@
 # Simulate the process on Azure
 
-Work one Northwind invoice exception by hand, from ticket to recorded outcome, with every command you need. Northwind's systems run in your Azure subscription, as a real company's would. To avoid Azure, see [Simulate the process on your computer](simulate-locally.md).
+Work one Northwind invoice exception by hand, from ticket to recorded outcome, with every command you need. Northwind's systems run in your Azure subscription, as a real company's would.
 
 The steps are the nine in the [findings](northwind-invoice-exceptions.md#step-inventory). You play three people: the clerk who investigates, the second clerk who approves and, for step 9, the AP manager.
 
@@ -22,11 +22,11 @@ You need macOS or Linux, `curl`, and:
 | ERP database | Azure SQL |
 | File share | Azure Files |
 
-**1. Sign in and deploy.** Run this from the root of the repo. It takes your public IP address, because only that address is let in:
+**1. Sign in and deploy.** Run this from the root of the repo. It finds your public IP address, because only that address is let in:
 
 ```bash
 az login
-./bicep-deployments/deploy.sh "$(curl -s https://api.ipify.org)"
+make build
 ```
 
 If you have already deployed, skip the second command.
@@ -47,7 +47,7 @@ curl -s "$API/healthz"
 
 You should see three names and `{"status":"ok"}`. The first call can take a minute while the app starts. Keep using this terminal, because later commands need these values.
 
-If a system refuses you, your IP address has probably changed. Run the deployment again with the new one.
+If a system refuses you, your IP address has probably changed. Run `make build` again.
 
 App Service and SQL are billed even when idle, so [delete everything](#start-again) when you finish.
 
@@ -265,10 +265,10 @@ To find an open ticket of your own, use the list from step 1.
 
 ## Start again
 
-Reset the data to undo every change:
+Reset the data to undo every change. Do this before you run the [agent](../docs/5-create-an-agent.md), which uses the same tickets:
 
 ```bash
-SEED_RESET=true ./bicep-deployments/deploy.sh "$(curl -s https://api.ipify.org)"
+make reset
 ```
 
 When you finish, delete everything. This removes the whole resource group and can't be undone:

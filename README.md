@@ -14,7 +14,7 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 |------|--------|
 | Process discovery: learn the process, break it down, choose an architecture | Guides ready |
 | Mock customer systems on Azure, with generated data | Ready to deploy |
-| Build the agent: the exception workflow | Runs locally; [see its README](build/workflow/README.md) |
+| Build the agent: the exception workflow | Built and tested, not yet run against Azure; [see its README](build/workflow/README.md) |
 | [Guide to building the agent](docs/5-create-an-agent.md) | Ready; Azure steps not yet run |
 | Guides for securing and governing the agent | To come; tasks are in [TASKS.md](TASKS.md) |
 
@@ -23,7 +23,7 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 | Path | Contents |
 |------|----------|
 | [docs/](docs/) | The [agenda](docs/0-agenda.md) and guides, numbered in reading order |
-| [northwind-example/](northwind-example/northwind-invoice-exceptions.md) | The worked example: findings for Northwind, and how to simulate the process [locally](northwind-example/simulate-locally.md) or [on Azure](northwind-example/simulate-on-azure.md) |
+| [northwind-example/](northwind-example/northwind-invoice-exceptions.md) | The worked example: findings for Northwind, and how to [simulate the process by hand](northwind-example/simulate-on-azure.md) |
 | [docs/review/](docs/review/) | Material still being sorted |
 | [TASKS.md](TASKS.md) | Task list for every module |
 | [build/workflow/](build/workflow/README.md) | The invoice exception workflow |
@@ -35,22 +35,20 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 
 ### 1. Deploy Northwind's systems
 
-To run everything on your own computer with no Azure account, use `make build` and follow [the local guide](northwind-example/simulate-locally.md). `make clean` stops it and deletes the data.
-
-To deploy to Azure, you need:
+Everything runs against these systems in Azure. You need:
 
 - An Azure subscription where you can create resources and role assignments
 - The [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), signed in with `az login`
 - Python 3.11 or later
 - The [ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server)
 
-Run this with your public IPv4 address:
+From the root of the repo:
 
 ```bash
-./bicep-deployments/deploy.sh <your-public-ip>
+make build
 ```
 
-It creates the `rg-ai-mock-source-msft-lab` resource group in West US 3, loads the data and prints the ticketing API's address. To use another group or region, add them after the IP.
+It finds your public IPv4 address, creates the `rg-ai-mock-source-msft-lab` resource group in West US 3, loads the data and prints the ticketing API's address. It also installs the workflow. To use another group or region, add `RG=<name>` or `LOCATION=<region>`, and use the same values with `make reset`. Without `make`, run `./bicep-deployments/deploy.sh <your-public-ip>`.
 
 | Northwind's system | Runs on |
 |--------------------|---------|
@@ -60,8 +58,9 @@ It creates the `rg-ai-mock-source-msft-lab` resource group in West US 3, loads t
 
 Good to know:
 
-- **Access:** only your IP can connect, except that the API can also reach SQL. The API has no sign-in of its own. If your IP changes, run the script again with the new one, then remove the old address from the SQL firewall.
-- **Reset the data:** put `SEED_RESET=true` before the command. This also undoes ticket changes.
+- **Access:** only your IP can connect, except that the API can also reach SQL. The API has no sign-in of its own. If your IP changes, run `make build` again, then remove the old address from the SQL firewall. It uploads the file share again too, so rows added to the tracker spreadsheet are lost.
+- **Reset the data:** run `make reset`. It undoes every ticket change and deletes the workflow's drafts.
+- **Test the code:** run `make test`. It needs no Azure.
 - **Cost:** App Service and SQL are billed even when idle. Delete the resource group when you finish.
 
 ### 2. Work through the guides
