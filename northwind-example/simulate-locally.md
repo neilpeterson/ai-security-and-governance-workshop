@@ -16,24 +16,17 @@ You need macOS or Linux, Python 3.11 or later and `curl`. Run everything from th
 | ERP database | `seed-data/out/erp.db`, a SQLite database. `seed-data/query.py` runs SQL on it |
 | File share | The folder `seed-data/out/ap-share` |
 
-**1. Generate the data.** This creates the ERP database, the ticket database and the file share:
+**1. Generate the data and start the ticket API:**
 
 ```bash
-python3 seed-data/generate.py
+make build
 ```
+
+This creates the ERP database, the ticket database and the file share, then starts the API in the background. It also installs the [invoice exception workflow](../build/workflow/README.md), which this guide doesn't use. If port 8080 is taken, add `PORT=8081` and use that port below.
 
 Leave `seed-data/out/answer_key/` closed: it holds the right answer for every exception.
 
-**2. Start the ticket API**, and leave it running:
-
-```bash
-python3 -m venv mock-ticketing-src/.venv
-mock-ticketing-src/.venv/bin/pip install -r mock-ticketing-src/requirements.txt openpyxl
-TICKETS_SQLITE=seed-data/out/tickets.db mock-ticketing-src/.venv/bin/uvicorn app.main:app \
-  --app-dir mock-ticketing-src --port 8080
-```
-
-**3. Open a second terminal** at the root of the repo, and use it for the rest of this guide:
+**2. Set these**, and use the same terminal for the rest of this guide:
 
 ```bash
 API=http://localhost:8080
@@ -238,10 +231,10 @@ To find an open ticket of your own, use the list from step 1.
 
 ## Start again
 
-Generate the data again to undo every change. The API picks up the new database without a restart.
+To undo every change, delete the data and generate it again:
 
 ```bash
-python3 seed-data/generate.py
+make clean build
 ```
 
-When you finish, stop the API with Ctrl+C.
+When you finish, run `make clean`. It stops the API and deletes the data and any workflow drafts, but keeps the Python environments so the next `make build` is quick. `make clean-all` deletes those too.
