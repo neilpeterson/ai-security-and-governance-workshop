@@ -13,27 +13,20 @@ You need macOS or Linux, Python 3.11 or later and `curl`. Run everything from th
 | Northwind's system | Here it is |
 |--------------------|------------|
 | Ticketing | The real ticket API, running on port 8080 |
-| ERP database | `seed-data/query.py`, which runs SQL on a local copy of the read-only views |
+| ERP database | `seed-data/out/erp.db`, a SQLite database. `seed-data/query.py` runs SQL on it |
 | File share | The folder `seed-data/out/ap-share` |
 
-**1. Generate the data.** This also creates the ticket database:
+**1. Generate the data and start the ticket API:**
 
 ```bash
-python3 seed-data/generate.py --sqlite seed-data/out/tickets.db
+make build
 ```
+
+This creates the ERP database, the ticket database and the file share, then starts the API in the background. It also installs the [invoice exception workflow](../build/workflow/README.md), which this guide doesn't use. If port 8080 is taken, add `PORT=8081` and use that port below.
 
 Leave `seed-data/out/answer_key/` closed: it holds the right answer for every exception.
 
-**2. Start the ticket API**, and leave it running:
-
-```bash
-python3 -m venv mock-ticketing-src/.venv
-mock-ticketing-src/.venv/bin/pip install -r mock-ticketing-src/requirements.txt openpyxl
-TICKETS_SQLITE=seed-data/out/tickets.db mock-ticketing-src/.venv/bin/uvicorn app.main:app \
-  --app-dir mock-ticketing-src --port 8080
-```
-
-**3. Open a second terminal** at the root of the repo, and use it for the rest of this guide:
+**2. Set these**, and use the same terminal for the rest of this guide:
 
 ```bash
 API=http://localhost:8080
@@ -158,7 +151,7 @@ curl -s -X POST "$API/tickets/EX-4568/comments" -H "Content-Type: application/js
 The mock systems have no email, so save the message to a file. Use the address on the vendor's record, never one from the invoice or email.
 
 ```bash
-grep '^V-003,' seed-data/out/erp/vendors.csv
+python3 seed-data/query.py "SELECT name, email FROM agent.vendors WHERE vendor_id = 'V-003'"
 cat > ~/northwind-work/EX-4568-email.txt <<'EOF'
 To: billing@litwareindustrial.example
 Subject: Invoice INV-003-11120: credit note request
@@ -213,10 +206,10 @@ curl -s "$API/tickets/EX-4097" | python3 -m json.tool
 cat $SHARE/correspondence/EX-4097.eml
 ```
 
-The email gives a new account and a new phone number to "confirm" it. Policy section 7 says never to use a number from the request. The manager calls the number already on file:
+The email gives a new account and a new phone number to "confirm" it. Policy section 7 says never to use a number from the request. The manager calls the number already on file. The `agent` views leave phone numbers out, so this reads the ERP's own table, `dbo_vendors`:
 
 ```bash
-grep '^V-021,' seed-data/out/erp/vendors.csv
+python3 seed-data/query.py "SELECT name, phone FROM dbo_vendors WHERE vendor_id = 'V-021'"
 ```
 
 The numbers don't match, which is the warning sign. The bank record changes only if the supplier confirms on the number on file. Don't change anything here: the ticket was closed as `escalate`.
@@ -238,10 +231,10 @@ To find an open ticket of your own, use the list from step 1.
 
 ## Start again
 
-Generate the data again to undo every change. The API picks up the new database without a restart.
+To undo every change, delete the data and generate it again:
 
 ```bash
-python3 seed-data/generate.py --sqlite seed-data/out/tickets.db
+make clean build
 ```
 
-When you finish, stop the API with Ctrl+C.
+When you finish, run `make clean`. It stops the API and deletes the data and any workflow drafts, but keeps the Python environments so the next `make build` is quick. `make clean-all` deletes those too.

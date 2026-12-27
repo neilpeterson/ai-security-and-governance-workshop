@@ -7,18 +7,18 @@ Generates Northwind's records and documents, then loads them into Azure. The out
 Needs Python 3.11 or later and no packages:
 
 ```bash
-python3 generate.py --sqlite out/tickets.db
+python3 generate.py
 ```
 
-| Folder in `out/` | Contents | Loaded to |
-|------------------|----------|-----------|
-| `erp/` | 40 vendors, 600 purchase orders, 1,200 invoices, receipts, bank accounts | `dbo` tables in Azure SQL |
-| `ticketing/` | 180 open and 420 resolved exceptions, with comments | `ticketing` tables in Azure SQL |
+| In `out/` | Contents | Loaded to |
+|-----------|----------|-----------|
+| `erp.db` | The ERP, a SQLite database: 40 vendors, 600 purchase orders, 1,200 invoices, receipts, bank accounts, the rate card and the agent views | `dbo` tables and `agent` views in Azure SQL |
+| `tickets.db` | The ticketing system, a separate SQLite database: 180 open and 420 resolved exceptions, with comments | `ticketing` tables in Azure SQL |
 | `ap-share/` | Contracts, amendments, invoices, emails, policy manual, both spreadsheets and a document manifest | `ap-share` file share |
 | `ap-confidential/` | The confidential vendor's contract | `ap-confidential` file share |
 | `answer_key/` | Cause, action and required source for every exception; true invoice lines; trap list | **Nowhere.** It is the ground truth for the golden set, built in module 1.5 and used from module 2.9 |
 
-The rate card in SQL is read from `vendor_rate_card.xlsx`, which stays the system of record.
+The rate card table holds the same rows as `vendor_rate_card.xlsx`, which stays the system of record.
 
 ## The five traps
 
@@ -34,11 +34,13 @@ Each trap appears in both open and resolved exceptions, so the golden set can co
 
 ## Query locally
 
-`query.py` runs SQL on a local copy of the agent views, with no database to install:
+`query.py` runs SQL on `out/erp.db`, read-only. SQLite comes with Python, so there is no database to install:
 
 ```bash
 python3 query.py "SELECT * FROM agent.receipts WHERE po_number = 'PO-7414'"
 ```
+
+The `agent` views have the same names and columns as in Azure SQL, so the same query runs on both. SQLite has no schemas, so the tables behind them are named `dbo_vendors` instead of `dbo.vendors`, and so on. It has no permissions either: anyone who can open the file can read every table, including the bank accounts. Only Azure SQL enforces who reads what.
 
 ## Agent views
 
