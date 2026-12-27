@@ -19,7 +19,7 @@ Any step that can't go on safely stops the run and leaves a comment asking a per
 
 ## Run it
 
-It runs on your computer and uses Azure for everything else. [Guide 5](../../docs/5-create-an-agent.md) creates each service and shows where every value comes from. At the root of the repo, `make build` deploys Northwind's systems and installs this workflow. It needs Python 3.11 or later and the [ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server).
+It runs on your computer and uses Azure for everything else. [Run the agent locally](../../docs/run/3-run-the-agent-locally.md) has the commands in order. [Guide 5](../../docs/5-create-an-agent.md) creates each service and shows where every value comes from. At the root of the repo, `make build` deploys Northwind's systems and installs this workflow. It needs Python 3.11 or later and the [ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server).
 
 | Part | Variables |
 |------|-----------|
