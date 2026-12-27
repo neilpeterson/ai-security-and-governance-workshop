@@ -94,7 +94,7 @@ def main() -> int:
         else:
             print(golden.freeze(people(), date.today(), number=args.version))
     except FileNotFoundError as error:
-        print(f"{error.filename} is missing. Generate the data first: see seed-data/README.md.", file=sys.stderr)
+        print(f"{error}\nGenerate the data first: run make build at the root of the repo.", file=sys.stderr)
         return 2
     except ValueError as error:
         print(error, file=sys.stderr)

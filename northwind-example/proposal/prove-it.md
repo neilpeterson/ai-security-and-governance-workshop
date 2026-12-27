@@ -18,15 +18,14 @@ The [workflow](../../build/workflow/README.md) runs, but so far only with fixed 
 
 ## Set up
 
-You need the generated data and the workflow's environment. From the root of this repo:
+From the root of this repo, this generates the data and installs the workflow. It also starts the ticket API, which the pilot doesn't use:
 
 ```bash
-python3 seed-data/generate.py --sqlite seed-data/out/tickets.db
+make build
 cd build/workflow
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 ```
 
-Run every command below from `build/workflow`. The ticket API doesn't need to be running.
+Run every command below from `build/workflow`. Each pilot run saves its scores in `state/pilot/`. `make clean` deletes that folder, so copy any results you want to keep.
 
 ## Steps 1 to 4: the golden set
 

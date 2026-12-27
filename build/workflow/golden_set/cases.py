@@ -8,12 +8,14 @@ import csv
 import hashlib
 import json
 import random
+import sqlite3
 from collections import defaultdict
+from contextlib import closing
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from exceptions_workflow.models import Person, Role, Ticket
+from exceptions_workflow.models import Person, Role, Ticket, money
 from exceptions_workflow.variance import APPROVAL_LIMIT
 
 FOLDER = Path(__file__).resolve().parents[3] / "northwind-example" / "proposal" / "golden-set"
@@ -104,17 +106,28 @@ def rows(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+def query(path: Path, sql: str) -> list[dict]:
+    if not path.exists():
+        raise FileNotFoundError(f"{path} does not exist")
+    with closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)) as db:
+        db.row_factory = sqlite3.Row
+        return [dict(row) for row in db.execute(sql)]
+
+
 def build(data: Path) -> list[dict]:
     """Pick the cases. The same data always gives the same set."""
-    tickets = {t["ticket_id"]: t for t in rows(data / "ticketing" / "tickets.csv") if t["status"] == "resolved"}
+    # The databases hold amounts as floats, so money() makes them exact again.
+    tickets = {t["ticket_id"]: {**t, "variance_usd": money(str(t["variance_usd"]))}
+               for t in query(data / "tickets.db", "SELECT * FROM tickets WHERE status = 'resolved'")}
     answers = {a["ticket_id"]: a for a in rows(data / "answer_key" / "exceptions.csv") if a["state"] == "resolved"}
-    totals = {i["invoice_number"]: i["total"] for i in rows(data / "erp" / "invoices.csv")}
+    totals = {i["invoice_number"]: money(str(i["total"]))
+              for i in query(data / "erp.db", "SELECT invoice_number, total FROM invoice_history")}
     used = {s["based_on"] for s in SYNTHETIC}
     groups = defaultdict(list)
     for ticket_id, a in answers.items():
         t = tickets[ticket_id]
         role = "ap_manager" if t["approved_by"] == MANAGER else "ap_clerk"
-        recorded = (t["cause"], t["resolution"], Decimal(t["variance_usd"]), role)
+        recorded = (t["cause"], t["resolution"], t["variance_usd"], role)
         if recorded != (a["cause"], a["recommended_action"], Decimal(a["variance_usd"]), a["approver_role"]):
             raise ValueError(f"{ticket_id}: the ticket and the answer key disagree. Settle it before building the set.")
         if ticket_id not in used:
@@ -124,7 +137,7 @@ def build(data: Path) -> list[dict]:
     for route, action, role, dev, held in QUOTAS:
         group, first = sorted(groups[route, action, role]), {DEV: [], HELD: []}
         if route in NEAR_LIMIT:
-            near = min(group, key=lambda t: abs(Decimal(tickets[t]["variance_usd"]) - APPROVAL_LIMIT))
+            near = min(group, key=lambda t: abs(tickets[t]["variance_usd"] - APPROVAL_LIMIT))
             first[NEAR_LIMIT[route]].append(near)
             group.remove(near)
         held_out = first[HELD] + rng.sample([t for t in group if t not in SEEN], held - len(first[HELD]))
@@ -143,10 +156,10 @@ def _ticket(row: dict) -> dict:
 
 
 def _real(ticket: dict, answer: dict, totals: dict, which: str) -> dict:
-    route, resolution, variance = answer["kind"], ticket["resolution"], Decimal(ticket["variance_usd"])
+    route, resolution, variance = answer["kind"], ticket["resolution"], ticket["variance_usd"]
     manual = route == "bank_change"
     source = answer["required_source"]
-    if resolution == "reject" and variance != Decimal(totals[ticket["invoice_number"]]):
+    if resolution == "reject" and variance != totals[ticket["invoice_number"]]:
         raise ValueError(f"{ticket['ticket_id']}: a rejected duplicate's variance should be the whole invoice")
     return {
         "id": ticket["ticket_id"], "source": "historical record", "ticket": _ticket(ticket), "set": which, "route": route,
