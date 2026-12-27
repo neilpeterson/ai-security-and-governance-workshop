@@ -22,8 +22,9 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 
 | Path | Contents |
 |------|----------|
+| [docs/run/](docs/run/) | Commands to deploy Northwind, work the process by hand and run the agent |
 | [docs/](docs/) | The [agenda](docs/0-agenda.md) and guides, numbered in reading order |
-| [northwind-example/](northwind-example/northwind-invoice-exceptions.md) | The worked example: findings for Northwind, and how to [simulate the process by hand](northwind-example/simulate-on-azure.md). [Prove it](northwind-example/proposal/prove-it.md) tests the design on past cases |
+| [northwind-example/](northwind-example/northwind-invoice-exceptions.md) | The worked example: findings for Northwind. [Prove it](northwind-example/proposal/prove-it.md) tests the design on past cases |
 | [docs/review/](docs/review/) | Material still being sorted |
 | [TASKS.md](TASKS.md) | Task list for every module |
 | [build/workflow/](build/workflow/README.md) | The invoice exception workflow |
@@ -33,39 +34,22 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 
 ## Get started
 
-### 1. Deploy Northwind's systems
+### 1. Run it
 
-Everything runs against these systems in Azure. You need:
+Short guides with the exact commands, for PowerShell 7 on macOS. Do them in order:
 
-- An Azure subscription where you can create resources and role assignments
-- The [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli), signed in with `az login`
-- Python 3.11 or later
-- The [ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server)
+| Stage | Guide | Status |
+|-------|-------|--------|
+| 1 | [Deploy the Azure infrastructure](docs/run/1-deploy-azure.md) | Ready |
+| 2 | [Work the process by hand](docs/run/2-work-it-by-hand.md) | Ready |
+| 3 | [Run the agent on your Mac with a Foundry model](docs/run/3-run-the-agent-locally.md) | Ready; its Azure commands haven't been run yet |
+| 4 | Deploy the agent to Azure | Not written: nothing in the repo deploys the agent yet. [The design](docs/5-create-an-agent.md#9-host-it) is in guide 5 |
 
-From the root of the repo:
+To test the code without Azure, run `make test`.
 
-```bash
-make build
-```
+### 2. Learn the method
 
-It finds your public IPv4 address, creates the `rg-ai-mock-source-msft-lab` resource group in West US 3, loads the data and prints the ticketing API's address. It also installs the workflow. To use another group or region, add `RG=<name>` or `LOCATION=<region>`, and use the same values with `make reset`. Without `make`, run `./bicep-deployments/deploy.sh <your-public-ip>`.
-
-| Northwind's system | Runs on |
-|--------------------|---------|
-| Ticketing: 180 open and 420 resolved exceptions | REST API on App Service |
-| ERP: vendors, purchase orders, receipts, invoices | Azure SQL |
-| File share: contracts, emails, invoices, policy manual, spreadsheets | Azure Files |
-
-Good to know:
-
-- **Access:** only your IP can connect, except that the API can also reach SQL. The API has no sign-in of its own. If your IP changes, run `make build` again, then remove the old address from the SQL firewall. It uploads the file share again too, so rows added to the tracker spreadsheet are lost.
-- **Reset the data:** run `make reset`. It undoes every ticket change and deletes the workflow's drafts.
-- **Test the code:** run `make test`. It needs no Azure.
-- **Cost:** App Service and SQL are billed even when idle. Delete the resource group when you finish.
-
-### 2. Work through the guides
-
-The [agenda](docs/0-agenda.md) shows all three stages and what is ready so far.
+The [agenda](docs/0-agenda.md) shows all three parts and what is ready so far.
 
 1. [Learn the process](docs/1-learn-the-process.md), then [walk through one exception](docs/1.1-walk-through-one-exception.md)
 2. [Break it down](docs/2-break-it-down.md)

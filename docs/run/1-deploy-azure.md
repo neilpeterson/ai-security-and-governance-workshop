@@ -1,0 +1,77 @@
+# Run 1: Deploy the Azure infrastructure
+
+Put Northwind's systems in your Azure subscription and load their data. Stages 2 and 3 both run against them.
+
+Commands are for PowerShell 7 on macOS.
+
+| Northwind's system | Runs on |
+|--------------------|---------|
+| Ticketing: 180 open and 420 resolved exceptions | REST API on App Service |
+| ERP: vendors, purchase orders, receipts, invoices | Azure SQL |
+| File share: contracts, emails, invoices, policy manual, tracker | Azure Files |
+
+This stage creates nothing for the agent. Its model, search index and invoice reader come in [stage 3](3-run-the-agent-locally.md).
+
+## 1. Install the tools
+
+You need [Homebrew](https://brew.sh) and an Azure subscription where you can create resources and role assignments.
+
+```powershell
+brew install azure-cli python@3.13 sqlcmd
+brew tap microsoft/mssql-release https://github.com/Microsoft/homebrew-mssql-release
+$env:HOMEBREW_ACCEPT_EULA = 'Y'
+brew install msodbcsql18
+```
+
+`msodbcsql18` is the driver that loads the data. If Homebrew won't load it from an untrusted tap, run `brew trust --formula microsoft/mssql-release/msodbcsql18` and install it again.
+
+`make` comes with Apple's command line tools. If `make --version` fails, run `xcode-select --install`.
+
+## 2. Sign in
+
+```powershell
+az login
+az account show --query name --output tsv
+```
+
+If that isn't the subscription you want, run `az account set --subscription '<name>'`.
+
+## 3. Deploy
+
+From the root of the repo:
+
+```powershell
+make build
+```
+
+It finds your public IP address, creates the `rg-ai-mock-source-msft-lab` resource group in West US 3, loads the data, deploys the ticket API and installs the agent's Python packages. It ends with the API's address.
+
+To use another group or region, run `make build RG=<name> LOCATION=<region>`. Then use the same values with `make reset`, and the same group name wherever these guides set `$RG`.
+
+## 4. Check it
+
+```powershell
+$RG = 'rg-ai-mock-source-msft-lab'
+$API = az deployment group show --resource-group $RG --name northwind-estate --query properties.outputs.apiUrl.value --output tsv
+Invoke-RestMethod "$API/healthz"
+(Invoke-RestMethod "$API/tickets?status=open").total
+```
+
+You should see `ok` and `180`. The first call can take a minute while the app starts.
+
+## Good to know
+
+- **Access:** only your IP address is let in, and the API has no sign-in of its own. If your address changes, run `make build` again, then remove the old address from the SQL firewall.
+- **Running `make build` again** keeps the SQL data but uploads the files again, so rows you added to the tracker are lost.
+- **Reset the data:** `make reset` undoes every ticket change and deletes the agent's drafts.
+- **Cost:** App Service and SQL are billed even when idle.
+
+## Delete it
+
+This removes the whole resource group and can't be undone:
+
+```powershell
+az group delete --name $RG
+```
+
+Next: [2. Work the process by hand](2-work-it-by-hand.md)

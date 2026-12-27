@@ -4,6 +4,8 @@ You have a step table and an architecture. This guide turns them into a working 
 
 The example is Northwind's [exception workflow](../build/workflow/README.md), which is already in the repo. You run it on your computer, against Northwind's systems and a model in Azure. Each section gives the general method, then the Northwind commands.
 
+> **Only want to run it?** [Run the agent locally](run/3-run-the-agent-locally.md) has the same setup as a short list of commands. This guide explains each part and adds a check for it.
+
 > **What has been tested.** The tests in step 1 pass. The Python checks have been run against test data, except the Content Understanding setup in step 5. The Azure commands were checked against Microsoft's documentation and the installed tools in December 2026, but nobody has run them against a subscription yet. Hosting (step 9) is a design, not a script.
 
 Commands are for PowerShell 7 on macOS or Linux. Run them from the folder each step names, and keep one terminal open throughout, because later steps use variables set earlier.
@@ -28,7 +30,7 @@ Leave memory (module 2.8) out of the first version. It adds a new way for bad da
 
 ## 1. Connect Northwind's systems
 
-Check that you can reach the data before a model depends on it. You need what the [README](../README.md#get-started) lists, and `make`. From the root of the repo:
+Check that you can reach the data before a model depends on it. You need the tools in [stage 1](run/1-deploy-azure.md). From the root of the repo:
 
 ```powershell
 az login
@@ -326,7 +328,7 @@ Run a ticket, read the draft and approve it:
 .venv/bin/python -m exceptions_workflow approve EX-4568
 ```
 
-The draft should recommend a short pay with a credit note of USD 1,322.20, the same answer you reach [by hand](../northwind-example/simulate-on-azure.md). After the approval, the ticket is resolved, the tracker has a new row and the supplier email is in `state/outbox/`.
+The draft should recommend a short pay with a credit note of USD 1,322.20, the same answer you reach [by hand](run/2-work-it-by-hand.md). After the approval, the ticket is resolved, the tracker has a new row and the supplier email is in `state/outbox/`.
 
 **Check:** read the ticket back from the API. `approved_by` should be your name and `recommended_by` should be `exceptions-workflow`. The ticket API takes both names on trust, so this rule is only as strong as the workflow until the API has its own sign-in (module 3.3).
 
@@ -398,6 +400,8 @@ The workflow so far runs when you type a command. Hosting adds four things, and 
 | Your own account reaches everything | The agent's identity, with only the access below |
 | Your IP address is allowed in | Northwind's SQL, files and ticket API must admit the agent, through a virtual network or a fixed outbound address |
 
+**The network needs a decision early.** Foundry can put a hosted agent in your virtual network only if you set that up [when you create the Foundry resource](https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/). The one from step 3 has no network, so hosting this way means creating a new one.
+
 **The approver's name needs care.** Foundry doesn't pass the caller's token to your code. If the workflow accepted a name in the request, anyone able to call it could approve as the manager. Let only the approval service send decisions, and have it take the name from its own sign-in.
 
 **What the identity gets:**
@@ -430,7 +434,7 @@ The search service is billed even when idle. This deletes everything created in 
 az group delete --name $PLATFORM
 ```
 
-Northwind's systems are in their own resource group. The [README](../README.md#get-started) covers those.
+Northwind's systems are in their own resource group. [Stage 1](run/1-deploy-azure.md#delete-it) covers those.
 
 ## Common problems
 
