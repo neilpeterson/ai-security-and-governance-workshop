@@ -46,6 +46,10 @@ Run `create-index` and `create-analyzer` once each. Then, in this folder:
 - **To start over**, run `make reset` at the root of the repo. It puts Northwind's data back and deletes the drafts.
 - If the estate was deployed before this workflow existed, run `make build` again. It adds the vendor email to the `agent.vendors` view and leaves your SQL data alone.
 
+## Score it against the golden set
+
+`python -m golden_set run` puts past cases through the workflow, up to the approval, and scores the invoice reader, the investigator and the resolver separately. It uses the same Azure services, and it can't write to Northwind's systems. `--with rules` gives the baseline with no model and no Azure. [Prove the Northwind design](../../northwind-example/proposal/prove-it.md) explains the cases, the thresholds and the order to run things in.
+
 ## Where each control lives
 
 | Control | How it is enforced |

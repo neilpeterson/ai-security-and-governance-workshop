@@ -31,7 +31,7 @@ Collection starts while you learn the work. Each case you work by hand, and each
 - **Hold some back.** Tune on a development set and report on a held-out set.
 - **Freeze version 1** and agree the thresholds against it.
 
-Use the [golden set template](../delivery-templates/golden-set.md).
+Use the [golden set template](../delivery-templates/golden-set.md). [Proving the Northwind design](../../northwind-example/proposal/prove-it.md) is a worked example.
 
 ## Earn autonomy
 

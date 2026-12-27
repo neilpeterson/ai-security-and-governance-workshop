@@ -81,7 +81,7 @@ You should see `open`, Litware Industrial, 41167.34 and the size of the PDF.
 make -C ../.. test
 ```
 
-They cover the approval, restarts, failed writes and all five traps. **They prove the controls, not a model.** Simple rules stand in for the model in the tests, and nowhere else.
+They cover the approval, restarts, failed writes and all five traps. **They prove the controls, not a model.** Simple rules stand in for the model in the tests and in the [golden set's baseline](../northwind-example/proposal/prove-it.md), and nowhere else.
 
 ## 2. Fix the hand-offs
 
@@ -369,7 +369,7 @@ Each run then shows its workflow steps, model calls, tool calls and tokens. You 
 
 **Check:** find the run for an amendment ticket, such as EX-4438. You should see the investigator, its searches and a separate resolver call.
 
-**Scores** tell you whether to ship. Use the [golden set](delivery-templates/golden-set.md) from module 1.5, and score each model step separately so you know which one to fix. The scoring tool is in [pull request 10](https://github.com/neilpeterson/ai-security-and-governance-workshop/pull/10).
+**Scores** tell you whether to ship. Use the [golden set](delivery-templates/golden-set.md) from module 1.5, and score each model step separately so you know which one to fix. [Prove the Northwind design](../northwind-example/proposal/prove-it.md) has 57 cases and the commands that score them.
 
 | Measure | How | Why |
 |---------|-----|-----|
