@@ -38,7 +38,7 @@ These modules have tasks but no numbered guide yet:
 
 ## Part 2: Agent
 
-Module 2.1, Northwind's systems, is in place: follow [Deploy the Azure infrastructure](run/1-deploy-azure.md). The [exception workflow](../build/workflow/README.md) from module 2.7 is built, and runs on your computer against Azure. Guide 5 creates the Azure services it needs and connects each one. Hosting is designed but not built.
+Module 2.1, Northwind's systems, is in place: follow [Deploy the Azure infrastructure](run/1-deploy-azure.md). The [exception workflow](../build/workflow/README.md) from module 2.7 is built, and runs on your computer against Azure. Guide 5 creates the Azure services it needs and connects each one. [Run guide 4](run/4-deploy-the-agent.md) hosts it on Azure, and has not been run yet.
 
 | Guide | Covers | Status |
 |-------|--------|--------|

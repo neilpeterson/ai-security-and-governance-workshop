@@ -33,13 +33,14 @@ It runs on your computer and uses Azure for everything else. [Run the agent loca
 Run `create-index` and `create-analyzer` once each. Then, in this folder:
 
 ```bash
+.venv/bin/python -m exceptions_workflow check
 .venv/bin/python -m exceptions_workflow run --next 5
 .venv/bin/python -m exceptions_workflow pending
 .venv/bin/python -m exceptions_workflow show <ticket>
 .venv/bin/python -m exceptions_workflow approve <ticket>
 ```
 
-`decline` takes a `--note`, and `retry` continues a run that failed.
+`check` tests the connection to every service. `decline` takes a `--note`, and `retry` continues a run that failed.
 
 - **Sign-in is Entra only**, through `DefaultAzureCredential`. There are no keys.
 - **The approver is whoever is signed in with `az login`**, looked up in [people.json](people.json). Set `PEOPLE_FILE` to use your own copy.
@@ -68,13 +69,13 @@ Run `create-index` and `create-analyzer` once each. Then, in this folder:
 
 ## Run state
 
-Drafts and checkpoints are kept in `state/`, one folder per ticket, because the ticket API accepts an outcome only on resolving. Set `WORKFLOW_STATE` to move it. The folder holds confidential contract text, and the checkpoints are restored with a restricted form of Python's pickle, so only the workflow's identity should be able to read or write it.
+Drafts and checkpoints are kept in `state/`, one folder per ticket, because the ticket API accepts an outcome only on resolving. Set `WORKFLOW_STATE` to move it, or `WORKFLOW_STATE_URL` to share it through a blob container, so that a hosted agent can draft and you can approve. The folder holds confidential contract text, and the checkpoints are restored with a restricted form of Python's pickle, so only the workflow's identity and its approvers should be able to read or write it.
 
 ## Not built yet
 
 - **Email delivery.** Northwind's mock systems have no mail server, so approved emails are saved in `state/outbox/`.
 - **Approval in Teams.** Approvals are command line only. `pending` marks drafts older than 24 hours as overdue, but nobody is notified.
-- **Hosting.** Nothing deploys the workflow, creates its managed identity or starts it on a new ticket.
+- **Starting on a new ticket.** You start each run. [Guide 4](../../docs/run/4-deploy-the-agent.md) hosts the agent on Azure, but nothing there watches the queue.
 
 ## Test
 

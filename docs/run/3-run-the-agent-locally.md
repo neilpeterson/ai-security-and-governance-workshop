@@ -188,3 +188,5 @@ az cognitiveservices account purge --name $FOUNDRY --resource-group $PLATFORM --
 | A quota error when you create a model | Lower `--sku-capacity`, or request quota in the Foundry portal |
 | `429` during a run | Raise `--sku-capacity`: run the `deployment create` command again with a higher number |
 | `failed` after a dropped connection | `.venv/bin/python -m exceptions_workflow retry <ticket>` |
+
+Next: [4. Deploy the agent to Azure](4-deploy-the-agent.md)

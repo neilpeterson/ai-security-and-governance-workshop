@@ -2,6 +2,7 @@
 
     python -m exceptions_workflow run EX-4420        start one ticket
     python -m exceptions_workflow run --next 5       start the oldest open tickets
+    python -m exceptions_workflow check              test the connection to every service
     python -m exceptions_workflow pending            list drafts waiting for approval
     python -m exceptions_workflow show EX-4420
     python -m exceptions_workflow approve EX-4420
@@ -17,7 +18,7 @@ import sys
 
 import httpx
 
-from . import settings
+from . import checks, settings
 from .service import ExceptionService, Run
 
 
@@ -55,6 +56,7 @@ async def main() -> int:
     start = commands.add_parser("run")
     start.add_argument("tickets", nargs="*")
     start.add_argument("--next", type=int, default=0)
+    commands.add_parser("check")
     commands.add_parser("pending")
     commands.add_parser("create-analyzer")
     commands.add_parser("create-index")
@@ -73,6 +75,10 @@ async def main() -> int:
         if args.command == "create-index":
             print(f"{settings.create_index()} clauses indexed")
             return 0
+        if args.command == "check":
+            lines, failed = await checks.run()
+            print("\n".join(lines))
+            return 1 if failed else 0
         parts = settings.parts()
         async with httpx.AsyncClient(base_url=settings.ticket_api(), timeout=60) as http:
             return await act(args, settings.service(parts, http, settings.state_folder()))
@@ -81,19 +87,27 @@ async def main() -> int:
         return 1
 
 
+async def start_all(service: ExceptionService, tickets: list[str]) -> tuple[list[str], int]:
+    """Start each ticket. Returns a line for each one, and how many failed."""
+    lines, failed = [], 0
+    for ticket in tickets:
+        try:
+            run = await service.start(ticket)
+            detail = f"{run.case.draft.resolution}, needs {run.required_role}" if run.case and run.case.draft else ""
+            lines.append(f"{ticket}: {run.status} {detail or '; '.join(run.reasons)}")
+        except Exception as error:  # One bad ticket must not stop the rest.
+            failed += 1
+            lines.append(f"{ticket}: {type(error).__name__}: {error}")
+    return lines, failed
+
+
 async def act(args, service: ExceptionService) -> int:
     if args.command == "run":
-        tickets, failed = list(args.tickets), 0
+        tickets = list(args.tickets)
         if args.next:
             tickets += (await service.open_tickets())[:args.next]
-        for ticket in tickets:
-            try:
-                run = await service.start(ticket)
-                detail = f"{run.case.draft.resolution}, needs {run.required_role}" if run.case and run.case.draft else ""
-                print(f"{ticket}: {run.status} {detail or '; '.join(run.reasons)}")
-            except Exception as error:  # One bad ticket must not stop the rest.
-                failed += 1
-                print(f"{ticket}: {type(error).__name__}: {error}", file=sys.stderr)
+        lines, failed = await start_all(service, tickets)
+        print("\n".join(lines))
         return 1 if failed else 0
     if args.command == "pending":
         for run in service.pending():
