@@ -62,3 +62,16 @@ Understand the work, separate steps that need intelligence from those that are m
 - Northwind picks D, with A alongside it for clerk questions.
 - What makes D safe: only the investigator is an agent and it's read-only, a person approves, and only the write step can write.
 - Different facts change the answer, so write the decision down (ADR).
+
+# Create an agent (5)
+
+- Build the parts that need no model first, with stand-ins for every outside system. Then swap in one real service at a time.
+- Pass one typed record between steps. It becomes the audit trail and the test data.
+- "A person takes over" is a normal ending, not an error.
+- RAG: split by clause, store vendor and group with the text, and let code set the filter. The model picks only the search words.
+- Extraction: validate in code, and give unexpected text its own field that no later model sees.
+- An agent is a model, instructions, tools and a stopping condition. Expose only what the model should choose.
+- Ask for quotes, and check in code that they exist. Code can't check that the model understood them.
+- Instructions lower the odds of a bad answer, structure limits the damage.
+- Traces explain one run, scores tell you whether to ship. Traps must be 100%.
+- Hosted: its own identity, least access, state that outlives the session, and the approver's name from a sign-in, never from the request.

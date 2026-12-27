@@ -1,6 +1,6 @@
 # Task list
 
-Tasks for every module, in order. The [agenda](docs/0-agenda.md) shows how they fit together. Part 1 follows the numbered guides in `docs/`, and Part 2 follows the Build Guide until its numbered guide is written. Each section opens with what it is for, then the tasks. Commit each output to the folder named in the section.
+Tasks for every module, in order. The [agenda](docs/0-agenda.md) shows how they fit together. Part 1 follows the numbered guides in `docs/`, and Part 2 follows guide 5. Each section opens with what it is for, then the tasks. Commit each output to the folder named in the section.
 
 ## Setup
 
@@ -90,7 +90,7 @@ Repeat process discovery on new processes until it is a habit. Output: `northwin
 
 ## Part 2: Agent
 
-Follows the [Build Guide](https://claude.ai/artifact/WNX5gqMHc2sdMu5ssf4Xxn): build the architecture chosen in Part 1, one step per section. Output: `build/`
+Guide: [5](docs/5-create-an-agent.md). Build the architecture chosen in Part 1, one step per section. The guide takes the shortest path to a working agent, so MCP servers, vectors and memory are here as extensions. Output: `build/`
 
 ### 2.1 The mock estate
 

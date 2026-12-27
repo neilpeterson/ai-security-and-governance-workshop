@@ -44,7 +44,7 @@ The `agent` views have the same names and columns as in Azure SQL, so the same q
 
 ## Agent views
 
-Agents read only the `agent` schema: `vendors`, `po_summary`, `receipts`, `invoice_history` and `rate_card`. `vendor_bank_accounts` has no view. `agent.vendors` is an addition to the Build Guide, so the workflow can route confidential vendors and email a supplier at the address on record.
+Agents read only the `agent` schema: `vendors`, `po_summary`, `receipts`, `invoice_history` and `rate_card`. `vendor_bank_accounts` has no view. `agent.vendors` lets the workflow route confidential vendors and email a supplier at the address on record.
 
 ## Simplifications
 

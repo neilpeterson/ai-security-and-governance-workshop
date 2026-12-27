@@ -142,3 +142,5 @@ Most exceptions are one of three known types: price variance, quantity variance 
 - [Building effective agents](https://www.anthropic.com/research/building-effective-agents) (Anthropic): workflows versus agents, named patterns and tool design
 - [AI agent orchestration patterns](https://learn.microsoft.com/azure/architecture/ai-ml/guide/ai-agent-design-patterns) (Azure Architecture Center): the ladder from model call to multiple agents, and when to use each pattern
 - [Design principles](https://learn.microsoft.com/azure/well-architected/ai/design-principles): the five pillars applied to AI
+
+Next: [5. Create an agent](5-create-an-agent.md)
