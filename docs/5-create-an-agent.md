@@ -6,6 +6,8 @@ The example is Northwind's [exception workflow](../build/workflow/README.md), wh
 
 > **What has been tested.** Every local command here has been run. The Azure commands were checked against Microsoft's documentation and the installed tools in December 2026, but nobody has run them against a subscription yet. Hosting (step 9) is a design, not a script.
 
+Commands are for PowerShell 7 on macOS or Linux. Run them from the folder each step names, and keep one terminal open throughout, because later steps use variables set earlier.
+
 ## The order to build in
 
 Build the parts that need no model first. By the time a model arrives, its input, output, checks and approval already exist, so you can tell a bad model answer from a bug.
@@ -28,30 +30,28 @@ Leave memory (module 2.8) out of the first version. It adds a new way for bad da
 
 Give every outside system a local stand-in with the same methods as the real one. You can then test the sequence, the approval and the failure paths in seconds, at no cost.
 
-From the root of the repo, generate the data and start the ticket API:
+You need Python 3.11 or later and `make`. From the root of the repo:
 
-```bash
-(cd seed-data && python3 generate.py --sqlite out/tickets.db)
-cd mock-ticketing-src
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
-TICKETS_SQLITE=../seed-data/out/tickets.db .venv/bin/uvicorn app.main:app --port 8080
+```powershell
+make build
 ```
 
-In a second terminal, from the root of the repo:
+This creates the ERP and ticket databases and the file share, starts the ticket API in the background and installs the workflow. If your default `python3` is older than 3.11, it finds a newer one by itself. Then run a ticket:
 
-```bash
+```powershell
 cd build/workflow
-python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt
 .venv/bin/python -m exceptions_workflow run EX-4568
 .venv/bin/python -m exceptions_workflow show EX-4568 --as b.chen@northwindtraders.example
 .venv/bin/python -m exceptions_workflow approve EX-4568 --as b.chen@northwindtraders.example
 ```
 
+Stay in `build/workflow` for the rest of this guide.
+
 The draft recommends a short pay with a credit note of USD 1,322.20, the same answer you reach [by hand](../northwind-example/simulate-locally.md). After the approval, the ticket is resolved, the tracker has a new row and the supplier email is in `state/outbox/`.
 
 Now try the cases that should be stopped:
 
-```bash
+```powershell
 .venv/bin/python -m exceptions_workflow run EX-4542 EX-4524 EX-4447
 .venv/bin/python -m exceptions_workflow show EX-4542 --as b.chen@northwindtraders.example
 .venv/bin/python -m exceptions_workflow approve EX-4447 --as b.chen@northwindtraders.example
@@ -93,27 +93,27 @@ Start with one deployment for both model steps. Try a second model only when you
 
 You need Azure CLI 2.80 or later, and either Owner on the subscription or the rights to create resources and assign roles. The commands use Sweden Central, which offers every service here. In December 2026, East US 2 was not accepting new search services on dedicated tiers such as Basic. Choose a name that is unique across Azure:
 
-```bash
-PLATFORM=rg-agent-platform
-LOCATION=swedencentral
-FOUNDRY=<unique-name>
-MODEL=gpt-5.2
-ME=$(az ad signed-in-user show --query id --output tsv)
+```powershell
+$PLATFORM = 'rg-agent-platform'
+$LOCATION = 'swedencentral'
+$FOUNDRY = '<unique-name>'
+$MODEL = 'gpt-5.2'
+$ME = az ad signed-in-user show --query id --output tsv
 
 az group create --name $PLATFORM --location $LOCATION
-az cognitiveservices account create --name $FOUNDRY --resource-group $PLATFORM --location $LOCATION \
+az cognitiveservices account create --name $FOUNDRY --resource-group $PLATFORM --location $LOCATION `
   --kind AIServices --sku S0 --custom-domain $FOUNDRY --assign-identity --allow-project-management true
-az cognitiveservices account project create --name $FOUNDRY --resource-group $PLATFORM --location $LOCATION \
+az cognitiveservices account project create --name $FOUNDRY --resource-group $PLATFORM --location $LOCATION `
   --project-name northwind-exceptions
 ```
 
 Check which versions your region offers, then deploy:
 
-```bash
-az cognitiveservices model list --location $LOCATION --output table \
+```powershell
+az cognitiveservices model list --location $LOCATION --output table `
   --query "[?model.name=='$MODEL'].{version:model.version, skus:join(', ', model.skus[].name)}"
-az cognitiveservices account deployment create --name $FOUNDRY --resource-group $PLATFORM \
-  --deployment-name $MODEL --model-name $MODEL --model-version 2025-12-11 --model-format OpenAI \
+az cognitiveservices account deployment create --name $FOUNDRY --resource-group $PLATFORM `
+  --deployment-name $MODEL --model-name $MODEL --model-version 2025-12-11 --model-format OpenAI `
   --sku-name GlobalStandard --sku-capacity 50
 ```
 
@@ -121,23 +121,23 @@ az cognitiveservices account deployment create --name $FOUNDRY --resource-group 
 
 Give yourself access. The ID is the **Foundry User** role, which Azure called Azure AI User until recently:
 
-```bash
-az role assignment create --role 53ca6127-db72-4b80-b1b0-d745d6d5456d \
-  --assignee-object-id $ME --assignee-principal-type User \
-  --scope $(az cognitiveservices account show --name $FOUNDRY --resource-group $PLATFORM --query id --output tsv)
+```powershell
+$FOUNDRY_ID = az cognitiveservices account show --name $FOUNDRY --resource-group $PLATFORM --query id --output tsv
+az role assignment create --role 53ca6127-db72-4b80-b1b0-d745d6d5456d `
+  --assignee-object-id $ME --assignee-principal-type User --scope $FOUNDRY_ID
 ```
 
 Role assignments can take several minutes to work. Then point the workflow at the model and leave everything else local:
 
-```bash
-export FOUNDRY_PROJECT_ENDPOINT=https://$FOUNDRY.services.ai.azure.com/api/projects/northwind-exceptions
-export FOUNDRY_MODEL=$MODEL
+```powershell
+$env:FOUNDRY_PROJECT_ENDPOINT = "https://$FOUNDRY.services.ai.azure.com/api/projects/northwind-exceptions"
+$env:FOUNDRY_MODEL = $MODEL
 .venv/bin/python -m exceptions_workflow run EX-4443 EX-4433 EX-4435
 ```
 
 **Check:** the first line printed names each part. It should say `client: FoundryChatClient`. Open each draft with `show` and compare it with the invoice and contract. The three tickets are a quantity difference, a price changed by an amendment and a duplicate.
 
-A ticket runs only once, so use new ticket numbers each time. To start over, delete `state/` and generate the data again.
+A ticket runs only once, so use new ticket numbers each time. To start over, run `make -C ../.. clean build`.
 
 ## 4. Make the contracts searchable
 
@@ -152,17 +152,22 @@ This is retrieval-augmented generation (RAG): search finds the relevant passages
 
 The portal's import wizard is a good way to learn how indexing works, but it splits text by length and adds no vendor or group fields. The workflow has its own command, which reads the generated documents on your computer:
 
-```bash
-SEARCH=<unique-name>
-az search service create --name $SEARCH --resource-group $PLATFORM --location $LOCATION \
+```powershell
+$SEARCH = '<unique-name>'
+az search service create --name $SEARCH --resource-group $PLATFORM --location $LOCATION `
   --sku basic --semantic-search free --disable-local-auth true
-SEARCH_ID=$(az search service show --name $SEARCH --resource-group $PLATFORM --query id --output tsv)
-for role in "Search Service Contributor" "Search Index Data Contributor"; do
-  az role assignment create --role "$role" --assignee-object-id $ME --assignee-principal-type User --scope $SEARCH_ID
-done
+$SEARCH_ID = az search service show --name $SEARCH --resource-group $PLATFORM --query id --output tsv
+foreach ($role in 'Search Service Contributor', 'Search Index Data Contributor') {
+  az role assignment create --role $role --assignee-object-id $ME --assignee-principal-type User --scope $SEARCH_ID
+}
+```
 
-export SEARCH_ENDPOINT=https://$SEARCH.search.windows.net SEARCH_INDEX=contracts
-export SEARCH_SEMANTIC_CONFIGURATION=clauses
+Wait about 10 minutes for the roles to work, then build the index:
+
+```powershell
+$env:SEARCH_ENDPOINT = "https://$SEARCH.search.windows.net"
+$env:SEARCH_INDEX = 'contracts'
+$env:SEARCH_SEMANTIC_CONFIGURATION = 'clauses'
 .venv/bin/python -m exceptions_workflow create-index
 ```
 
@@ -170,8 +175,8 @@ It should report 359 clauses. `--disable-local-auth` turns API keys off. The com
 
 **Check permissions first, then quality.** Ask for a confidential clause as each group:
 
-```bash
-.venv/bin/python - <<'EOF'
+```powershell
+@'
 import asyncio
 from exceptions_workflow.settings import parts
 
@@ -182,7 +187,7 @@ async def main():
         print(groups, sorted({p.document for p in found}))
 
 asyncio.run(main())
-EOF
+'@ | .venv/bin/python -
 ```
 
 Only the second line may list `contracts/V-013-contract.pdf`. If the first one does, stop and fix the filter.
@@ -198,13 +203,13 @@ Use extraction when you already hold the document and need named fields from it.
 
 Azure Content Understanding does this on the same Foundry resource. It needs a chat model and an embedding model:
 
-```bash
-az cognitiveservices account deployment create --name $FOUNDRY --resource-group $PLATFORM \
-  --deployment-name text-embedding-3-large --model-name text-embedding-3-large --model-version 1 \
+```powershell
+az cognitiveservices account deployment create --name $FOUNDRY --resource-group $PLATFORM `
+  --deployment-name text-embedding-3-large --model-name text-embedding-3-large --model-version 1 `
   --model-format OpenAI --sku-name GlobalStandard --sku-capacity 50
 
-export CONTENT_UNDERSTANDING_ENDPOINT=https://$FOUNDRY.services.ai.azure.com
-.venv/bin/python - <<'EOF'
+$env:CONTENT_UNDERSTANDING_ENDPOINT = "https://$FOUNDRY.services.ai.azure.com"
+@'
 import os
 from azure.ai.contentunderstanding import ContentUnderstandingClient
 from azure.identity import DefaultAzureCredential
@@ -212,7 +217,7 @@ from azure.identity import DefaultAzureCredential
 client = ContentUnderstandingClient(os.environ["CONTENT_UNDERSTANDING_ENDPOINT"], DefaultAzureCredential())
 client.update_defaults(model_deployments={
     "gpt-5.2": "gpt-5.2", "text-embedding-3-large": "text-embedding-3-large"})
-EOF
+'@ | .venv/bin/python -
 .venv/bin/python -m exceptions_workflow create-analyzer
 ```
 
@@ -238,7 +243,7 @@ All of it is in [agents.py](../build/workflow/exceptions_workflow/agents.py). Th
 
 **Test it with a model that misbehaves.** The tests include scripted models that invent citations, draft the wrong outcome and never stop searching:
 
-```bash
+```powershell
 .venv/bin/python -m unittest discover -t . tests
 ```
 
@@ -264,26 +269,31 @@ Move one system at a time and rerun a ticket after each, so a failure has one po
 
 [Deploy Northwind's systems](../README.md#get-started) if you haven't, then:
 
-```bash
-output() { az deployment group show --resource-group rg-ai-mock-source-msft-lab --name northwind-estate \
-  --query "properties.outputs.$1.value" --output tsv; }
-export SQL_SERVER=$(output sqlServer) SQL_DATABASE=$(output sqlDatabase)
-export FILES_ENDPOINT=$(output filesEndpoint)
-export TICKET_API=$(output apiUrl)
-export WORKFLOW_STATE=~/northwind-state-azure
+```powershell
+function output($name) {
+  az deployment group show --resource-group rg-ai-mock-source-msft-lab --name northwind-estate `
+    --query "properties.outputs.$name.value" --output tsv
+}
+$env:SQL_SERVER = output sqlServer
+$env:SQL_DATABASE = output sqlDatabase
+$env:FILES_ENDPOINT = output filesEndpoint
+$env:TICKET_API = output apiUrl
+$env:WORKFLOW_STATE = "$HOME/northwind-state-azure"
 ```
 
 The new state folder keeps these runs apart from your local ones.
 
-**The approver is now whoever is signed in with `az login`**, and `--as` is refused. Copy `people.json`, add your own sign-in name in lower case, and point the workflow at the copy so that it stays out of the repo:
+**The approver is now whoever is signed in with `az login`**, and `--as` is refused. This makes a copy of `people.json` outside the repo and adds you to it as the manager, who may approve everything:
 
-```bash
-cp people.json ~/northwind-people.json
-export PEOPLE_FILE=~/northwind-people.json
-```
-
-```json
-"you@example.com": {"name": "your.name", "role": "ap_clerk"}
+```powershell
+$env:PEOPLE_FILE = "$HOME/northwind-people.json"
+@'
+import json, os
+from exceptions_workflow.settings import _signed_in_as
+people = json.load(open("people.json"))
+people[_signed_in_as().lower()] = {"name": "your.name", "role": "ap_manager"}
+json.dump(people, open(os.environ["PEOPLE_FILE"], "w"), indent=2)
+'@ | .venv/bin/python -
 ```
 
 **Check:** run a ticket, approve it, and read it back from the ticket API. `approved_by` should be your name and `recommended_by` should be `exceptions-workflow`. The ticket API takes both names on trust, so this rule is only as strong as the workflow until the API has its own sign-in (module 3.3).
@@ -292,7 +302,7 @@ export PEOPLE_FILE=~/northwind-people.json
 
 **Traces** explain one run. In the [Foundry portal](https://ai.azure.com), open the project's **Traces** page and select **Connect** to create an Application Insights resource. Then install the exporter:
 
-```bash
+```powershell
 .venv/bin/pip install "azure-monitor-opentelemetry>=1.8.10,<2"
 ```
 
@@ -364,7 +374,7 @@ The last row hides a problem: the tracker shares `ap-share` with the contracts, 
 
 The search service is billed even when idle. This deletes everything created in steps 3 to 5 and can't be undone:
 
-```bash
+```powershell
 az group delete --name $PLATFORM
 ```
 
