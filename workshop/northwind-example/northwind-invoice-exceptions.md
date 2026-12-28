@@ -1,6 +1,6 @@
 # Break it down findings: Northwind invoice exceptions
 
-The findings from process discovery for Northwind's invoice exceptions, filled in from the [findings template](../docs/delivery-templates/break-it-down-findings.md). It starts with an [overview](#overview); the [step table](#step-table) has the detail you need next to [choose an agent architecture](../docs/4-choose-an-agent-architecture.md). Sources are in the [appendix](#appendix-sources).
+The findings from process discovery for Northwind's invoice exceptions, filled in from the [findings template](../delivery-templates/break-it-down-findings.md). It starts with an [overview](#overview); the [step table](#step-table) has the detail you need next to [choose an agent architecture](../4-choose-an-agent-architecture.md). Sources are in the [appendix](#appendix-sources).
 
 ## Overview
 
@@ -10,7 +10,7 @@ Northwind Traders is a mock mid-size distributor. Its accounts payable (AP) team
 
 The clerk looks up the order and receipts, reads the invoice, checks the contracted price and tolerance, and searches the file share for the contract and its amendments. Each case ends in one of four outcomes: approve, short pay with a credit note request, reject, or escalate to the AP manager. A second person approves it. The clerk then emails the supplier and updates the ticket and the manager's tracker.
 
-To feel the work for yourself, [simulate it by hand](../docs/run/2-work-it-by-hand.md).
+To feel the work for yourself, [simulate it by hand](../run/2-work-it-by-hand.md).
 
 ### What it costs today and what Northwind wants
 
@@ -403,12 +403,12 @@ All 12 questions have an answer, so choosing the architecture can start. **Block
 
 | Short name | Source |
 |------------|--------|
-| Process guide | [Learn the process](../docs/1-learn-the-process.md): the scenario and what each stakeholder says |
-| Walkthrough | [Walk through one exception](../docs/1.1-walk-through-one-exception.md): EX-4420 worked by hand |
-| Seven questions guide | [Break it down](../docs/2-break-it-down.md) |
-| Techniques guide | [Map steps to technical enablers](../docs/3-map-steps-to-technical-enablers.md) |
-| Architecture guide | [Choose an agent architecture](../docs/4-choose-an-agent-architecture.md) |
+| Process guide | [Learn the process](../1-learn-the-process.md): the scenario and what each stakeholder says |
+| Walkthrough | [Walk through one exception](../1.1-walk-through-one-exception.md): EX-4420 worked by hand |
+| Seven questions guide | [Break it down](../2-break-it-down.md) |
+| Techniques guide | [Map steps to technical enablers](../3-map-steps-to-technical-enablers.md) |
+| Architecture guide | [Choose an agent architecture](../4-choose-an-agent-architecture.md) |
 | Policy | AP policy manual, `policy/ap-policy-manual.pdf`, by section number |
-| Ticket API | The rules in [`mock-ticketing-src/app`](../mock-ticketing-src/app) |
-| Tickets | The 420 resolved exceptions in the [seed data](../seed-data/README.md) (default seed and date). Counts "of 420" come from here. The answer key was not used as evidence, and no open ticket is discussed |
+| Ticket API | The rules in [`mock-ticketing-src/app`](../../mock-ticketing-src/app) |
+| Tickets | The 420 resolved exceptions in the [seed data](../../seed-data/README.md) (default seed and date). Counts "of 420" come from here. The answer key was not used as evidence, and no open ticket is discussed |
 | Exercise assumptions | Set for this simulation, with no source in the guides or systems: step times, use case scores, the 6% error rate, the answers to the 12 questions and the sign-offs |

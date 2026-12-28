@@ -18,8 +18,9 @@ Run this first, and again whenever you open a new terminal. It makes the new res
 
 ```powershell
 cd build/workflow
+$RG = 'rg-ai-mock-source-msft-lab'
 function output($name) {
-  az deployment group show --resource-group rg-ai-mock-source-msft-lab --name northwind-estate `
+  az deployment group show --resource-group $RG --name northwind-estate `
     --query "properties.outputs.$name.value" --output tsv
 }
 # Northwind's systems
@@ -160,7 +161,7 @@ The ticket should be `resolved`, recommended by `exceptions-workflow` and approv
 | EX-4524 | Bank-detail change | `manager_only`. No model runs |
 | EX-4447 | Confidential vendor | Your approval is refused, because it needs the AP manager |
 
-To run more, use `run --next 5` for the oldest open tickets and `pending` for the drafts that are waiting. To score the agent on 57 past cases, see [Prove the Northwind design](../../northwind-example/proposal/prove-it.md).
+To run more, use `run --next 5` for the oldest open tickets and `pending` for the drafts that are waiting. To score the agent on 57 past cases, see [Prove the Northwind design](../northwind-example/proposal/prove-it.md).
 
 ## Start again or clean up
 

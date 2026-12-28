@@ -31,7 +31,7 @@ class Parts:
 
 def _env(*names: str) -> list[str]:
     if missing := [n for n in names if not os.environ.get(n)]:
-        raise ValueError(f"Set {', '.join(missing)} first. docs/5-create-an-agent.md shows where each value comes from.")
+        raise ValueError(f"Set {', '.join(missing)} first. workshop/5-create-an-agent.md shows where each value comes from.")
     return [os.environ[n] for n in names]
 
 

@@ -1,6 +1,6 @@
 # Task list
 
-Tasks for every module, in order. The [agenda](docs/0-agenda.md) shows how they fit together. Part 1 follows the numbered guides in `docs/`, and Part 2 follows guide 5. Each section opens with what it is for, then the tasks. Commit each output to the folder named in the section.
+Tasks for every module, in order. The [agenda](workshop/0-agenda.md) shows how they fit together. Part 1 follows the numbered guides in `workshop/`, and Part 2 follows guide 5. Each section opens with what it is for, then the tasks. Commit each output to the folder named in the section.
 
 ## Setup
 
@@ -18,11 +18,11 @@ Stand up the platform you build on and a lab tenant you fully own.
 
 ## Part 1: Process discovery
 
-Learn a manual process, break it down, and turn it into an agent architecture the process owner will sign. Sections 1.1 to 1.4 follow the numbered guides; 1.5 and 1.6 follow the notes in [prove-run-retire.md](docs/review/prove-run-retire.md). Output: `northwind-example/`
+Learn a manual process, break it down, and turn it into an agent architecture the process owner will sign. Sections 1.1 to 1.4 follow the numbered guides; 1.5 and 1.6 follow the notes in [prove-run-retire.md](workshop/review/prove-run-retire.md). Output: `workshop/northwind-example/`
 
 ### 1.1 Qualify the use case
 
-Decide whether this process deserves an agent at all before spending time on it. Guide: [1](docs/1-learn-the-process.md). Output: `northwind-example/qualify/`
+Decide whether this process deserves an agent at all before spending time on it. Guide: [1](workshop/1-learn-the-process.md). Output: `workshop/northwind-example/qualify/`
 
 - [ ] Score Northwind on business impact, technical feasibility and user desirability (1 to 5 each), as in the CAF business plan.
 - [ ] Apply the "when not to use an agent" test: which parts are predictable enough for code, and which are just knowledge lookup for RAG.
@@ -30,18 +30,18 @@ Decide whether this process deserves an agent at all before spending time on it.
 
 ### 1.2 Learn the work (role play)
 
-A model plays the stakeholders, each hiding facts you must draw out with good questions. Guide: [1](docs/1-learn-the-process.md). Output: `northwind-example/discovery/`
+A model plays the stakeholders, each hiding facts you must draw out with good questions. Guide: [1](workshop/1-learn-the-process.md). Output: `workshop/northwind-example/discovery/`
 
 - [ ] Write a persona prompt for the AP manager, a senior AP clerk, the finance controller and IT security, each with goals and hidden facts. Keep the hidden facts out of your own notes until you uncover them.
 - [ ] Write an interview guide: the last real case, what goes wrong, what must never be automated, volume, time and error rate.
 - [ ] Interview each persona. Record what you uncovered and what you missed.
-- [ ] Work 10 exceptions by hand in the mock estate and time every step, starting with [guide 1.1](docs/1.1-walk-through-one-exception.md).
-- [ ] Start the golden set register from the [template](docs/delivery-templates/golden-set.md): add each hand-worked exception and each case a persona walked you through, with its real outcome.
+- [ ] Work 10 exceptions by hand in the mock estate and time every step, starting with [guide 1.1](workshop/1.1-walk-through-one-exception.md).
+- [ ] Start the golden set register from the [template](workshop/delivery-templates/golden-set.md): add each hand-worked exception and each case a persona walked you through, with its real outcome.
 - [ ] Write the baseline metrics and the constraints (segregation of duties, approval threshold, who may see what).
 
 ### 1.3 Break it down
 
-Split the work into steps and run the seven questions on each one. Guides: [2](docs/2-break-it-down.md) and [3](docs/3-map-steps-to-technical-enablers.md). Template: [break-it-down-findings.md](docs/delivery-templates/break-it-down-findings.md). Output: `northwind-example/`
+Split the work into steps and run the seven questions on each one. Guides: [2](workshop/2-break-it-down.md) and [3](workshop/3-map-steps-to-technical-enablers.md). Template: [break-it-down-findings.md](workshop/delivery-templates/break-it-down-findings.md). Output: `workshop/northwind-example/`
 
 - [ ] Write the nine-step table for Northwind (get the ticket, query the PO and receipts, check the rate card, read the contract, and so on).
 - [ ] For each step answer the seven questions: kind of work, exactness, structured input, trusted input, cost and reversibility, who is allowed today, whether the path varies.
@@ -50,7 +50,7 @@ Split the work into steps and run the seven questions on each one. Guides: [2](d
 
 ### 1.4 Choose the architecture
 
-Pass the four gates, then compare the options against real cases instead of in the abstract. Guide: [4](docs/4-choose-an-agent-architecture.md). Output: `northwind-example/architecture/`
+Pass the four gates, then compare the options against real cases instead of in the abstract. Guide: [4](workshop/4-choose-an-agent-architecture.md). Output: `workshop/northwind-example/architecture/`
 
 - [ ] Run the four gates in order: can code do it, can RAG do it, can you buy it (Copilot Studio, Logic Apps), and only then build the simplest pattern that works.
 - [ ] Walk options A (assistant only), B (one agent with every tool), C (agents handing off) and D (a workflow with agents only at judgment points) through three cases: the poisoned invoice, the auditor's question and a normal day.
@@ -60,9 +60,9 @@ Pass the four gates, then compare the options against real cases instead of in t
 
 ### 1.5 Prove it and agree on success
 
-Show that the model steps work and agree on the numbers before building the rest. Started: [prove-it.md](northwind-example/proposal/prove-it.md) has the status of each step. Template: [golden-set.md](docs/delivery-templates/golden-set.md). Output: `northwind-example/proposal/`
+Show that the model steps work and agree on the numbers before building the rest. Started: [prove-it.md](workshop/northwind-example/proposal/prove-it.md) has the status of each step. Template: [golden-set.md](workshop/delivery-templates/golden-set.md). Output: `workshop/northwind-example/proposal/`
 
-- [ ] Build golden set version 1 in `northwind-example/proposal/golden-set/`: 50 resolved exceptions covering every route, both sides of the USD 10,000 threshold and all five traps. Have the AP manager persona confirm each outcome, and hold back 20 as the held-out set.
+- [ ] Build golden set version 1 in `workshop/northwind-example/proposal/golden-set/`: 50 resolved exceptions covering every route, both sides of the USD 10,000 threshold and all five traps. Have the AP manager persona confirm each outcome, and hold back 20 as the held-out set.
 - [ ] Feasibility spike: extract fields from 20 invoice PDFs and score accuracy.
 - [ ] Feasibility spike: give a model the evidence for 10 golden-set cases and score its recommendations against the confirmed outcome.
 - [ ] Keep or drop each model step based on the numbers.
@@ -71,7 +71,7 @@ Show that the model steps work and agree on the numbers before building the rest
 
 ### 1.6 Earn autonomy, run and retire
 
-Plan how the agent gains trust and how it is run and switched off. Output: `northwind-example/operating-plan/`
+Plan how the agent gains trust and how it is run and switched off. Output: `workshop/northwind-example/operating-plan/`
 
 - [ ] Write the autonomy plan: shadow mode, then approval mode, with the numbers that move it between them.
 - [ ] Describe how every human override and production failure is added to the golden set as a new version.
@@ -81,7 +81,7 @@ Plan how the agent gains trust and how it is run and switched off. Output: `nort
 
 ### 1.7 Practice on other processes
 
-Repeat process discovery on new processes until it is a habit. Output: `northwind-example/reps/`
+Repeat process discovery on new processes until it is a habit. Output: `workshop/northwind-example/reps/`
 
 - [ ] Rep 1: a model plays an HR lead describing employee onboarding. Run it from Qualify the use case through Choose the architecture.
 - [ ] Rep 2: the same for customer returns and refunds.
@@ -90,7 +90,7 @@ Repeat process discovery on new processes until it is a habit. Output: `northwin
 
 ## Part 2: Agent
 
-Guide: [5](docs/5-create-an-agent.md). Build the architecture chosen in Part 1, one step per section. The guide takes the shortest path to a working agent, so MCP servers, vectors and memory are here as extensions. Output: `build/`
+Guide: [5](workshop/5-create-an-agent.md). Build the architecture chosen in Part 1, one step per section. The guide takes the shortest path to a working agent, so MCP servers, vectors and memory are here as extensions. Output: `build/`
 
 ### 2.1 The mock estate
 

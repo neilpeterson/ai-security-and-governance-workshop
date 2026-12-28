@@ -18,7 +18,7 @@ from pathlib import Path
 from exceptions_workflow.models import Person, Role, Ticket, money
 from exceptions_workflow.variance import APPROVAL_LIMIT
 
-FOLDER = Path(__file__).resolve().parents[3] / "northwind-example" / "proposal" / "golden-set"
+FOLDER = Path(__file__).resolve().parents[3] / "workshop" / "northwind-example" / "proposal" / "golden-set"
 DEV, HELD = "development", "held-out"
 MANAGER = "m.larsen"
 

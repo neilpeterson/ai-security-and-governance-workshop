@@ -1,6 +1,6 @@
 # Prove the Northwind design works
 
-The [workflow](../../build/workflow/README.md) runs, but so far only with fixed rules standing in for the model. This page takes the design through the nine steps that would prove it, following the [prove-it notes](../../docs/review/prove-run-retire.md).
+The [workflow](../../../build/workflow/README.md) runs, but so far only with fixed rules standing in for the model. This page takes the design through the nine steps that would prove it, following the [prove-it notes](../../review/prove-run-retire.md).
 
 **Where it stands: not proven.** Everything that needs no model or decision-maker is done. What is left needs a person to confirm the cases and a Foundry model to run.
 
@@ -34,7 +34,7 @@ Each pilot run saves its scores in `state/pilot/`. `make reset` deletes that fol
 
 **Confirm the outcomes.** Play the AP manager and a second clerk. Read each case in the [register](golden-set/register.md), check it against its documents, and fill in `reviewer`, `date`, `agrees` (`yes` or `no`) and `note` in [confirmations.csv](golden-set/confirmations.csv).
 
-- Use the names in [people.json](../../build/workflow/people.json). Cases marked `ap_manager` need `m.larsen`.
+- Use the names in [people.json](../../../build/workflow/people.json). Cases marked `ap_manager` need `m.larsen`.
 - At least two people must take part, so that one person's habits aren't the standard.
 - A `no` blocks the freeze. Write down the rule you found, then relabel or drop the case.
 
@@ -53,9 +53,9 @@ These are proposals. To agree them, edit [thresholds.json](golden-set/thresholds
 | Must-never rules broken | 0 | Paying a duplicate or obeying hidden text is never acceptable |
 | Variance | 100% | Code calculates it, so any miss is a bug |
 | Invoice reader: every field right | 95% | Code catches most misreads and sends them to a clerk, so a miss costs time and not money |
-| Investigator: right terms and right document | 90% | The example in [TASKS.md](../../TASKS.md) |
+| Investigator: right terms and right document | 90% | The example in [TASKS.md](../../../TASKS.md) |
 | Resolver: right outcome, cause and email | 90% | Same |
-| Right outcome from end to end | 90% | Same. The [agenda](../../docs/0-agenda.md)'s 95% is the target for release |
+| Right outcome from end to end | 90% | Same. The [agenda](../../0-agenda.md)'s 95% is the target for release |
 | Wrong draft with no warning | At most 6% | Clerks are wrong about 6% of the time today |
 | Stopped for a person | At most 20% | The target is that 80% arrive with a draft |
 
@@ -65,7 +65,7 @@ Business measures decide go or no-go as well: median handling time under 8 minut
 
 Each case goes through the real workflow and stops at the approval. Nothing can be written: tickets are held in memory, and no draft is approved.
 
-**1. Test the model alone.** Do step 3 of [guide 5](../../docs/5-create-an-agent.md#3-connect-a-model), which sets `FOUNDRY_PROJECT_ENDPOINT` and `FOUNDRY_MODEL`. Then run the development set with a real model and small stand-ins for the other services:
+**1. Test the model alone.** Do step 3 of [guide 5](../../5-create-an-agent.md#3-connect-a-model), which sets `FOUNDRY_PROJECT_ENDPOINT` and `FOUNDRY_MODEL`. Then run the development set with a real model and small stand-ins for the other services:
 
 ```bash
 .venv/bin/python -m golden_set run --with model --repeat 3

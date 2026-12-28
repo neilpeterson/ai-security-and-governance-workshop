@@ -11,10 +11,16 @@ param adminName string
 // Regions differ by subscription: East US 2 refused new SQL servers, and Central US had no App Service quota.
 param location string = resourceGroup().location
 
+@description('App Service plan size. Some subscriptions have no quota for B1.')
+param appServiceSku string = 'B1'
+
+@description('Optional suffix for names that would collide with an existing deployment in another region.')
+param regionalNameSuffix string = ''
+
 var suffix = take(uniqueString(resourceGroup().id, location), 8)
 
 resource apiIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-  name: 'id-ticket-api'
+  name: 'id-ticket-api${regionalNameSuffix}'
   location: location
 }
 
@@ -85,10 +91,10 @@ resource adminAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = [
 ]
 
 resource plan 'Microsoft.Web/serverfarms@2024-04-01' = {
-  name: 'asp-northwind'
+  name: 'asp-northwind${regionalNameSuffix}'
   location: location
   kind: 'linux'
-  sku: { name: 'B1' }
+  sku: { name: appServiceSku }
   properties: { reserved: true }
 }
 

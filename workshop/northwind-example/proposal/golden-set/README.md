@@ -1,6 +1,6 @@
 # Northwind golden set
 
-Past invoice exceptions with the outcome each should have, following the [golden set template](../../../docs/delivery-templates/golden-set.md). [Prove the Northwind design](../prove-it.md) explains how it is used.
+Past invoice exceptions with the outcome each should have, following the [golden set template](../../../delivery-templates/golden-set.md). [Prove the Northwind design](../prove-it.md) explains how it is used.
 
 **This is a candidate, not version 1.** The outcomes come from the tickets, and nobody has confirmed them yet.
 

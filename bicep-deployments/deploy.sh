@@ -3,7 +3,8 @@
 #
 #   ./deploy.sh <your-public-ip> [resource-group] [location]
 #
-# Set SEED_RESET=true to replace data that is already loaded.
+# Set SEED_RESET=true to replace data that is already loaded. APP_SERVICE_SKU and
+# REGIONAL_NAME_SUFFIX are optional: see workshop/run/1-deploy-azure.md.
 set -euo pipefail
 
 IP="${1:?Usage: ./deploy.sh <your-public-ip> [resource-group] [location]}"
@@ -33,6 +34,7 @@ echo "1/3 Azure resources"
 az deployment group create --resource-group "$RG" --name northwind-estate --output none \
   --template-file "$ROOT/bicep-deployments/main.bicep" \
   --parameters clientIp="$IP" location="$LOCATION" \
+    appServiceSku="${APP_SERVICE_SKU:-B1}" regionalNameSuffix="${REGIONAL_NAME_SUFFIX:-}" \
     adminObjectId="$(claim oid)" adminName="$(claim upn)"
 
 echo "2/3 Data"
