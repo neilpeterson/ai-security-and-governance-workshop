@@ -6,10 +6,10 @@ After [deploying the lab](1-deploy-azure.md), open PowerShell 7 at the repositor
 
 ## Connect (step 0)
 
-Use your deployed resource group. This step checks the API and shows the open-ticket count without changing any tickets.
+This uses the default resource group. If you deployed to another one, use its name. This step checks the API and shows the open-ticket count without changing any tickets.
 
 ```powershell
-. ./workshop/run/stage2/00-connect.ps1 -ResourceGroup rg-ai-security-lab-msft-lab
+. ./workshop/run/stage2/00-connect.ps1 -ResourceGroup rg-ai-mock-source-msft-lab
 ```
 
 ## Investigate EX-4568 (steps 1 to 5)
@@ -85,4 +85,14 @@ Inspect these resolved tickets without taking them or writing an outcome.
 | EX-4145 | Rate card versus signed amendment 2 |
 | EX-4002 | Manager-only vendor contract on the confidential share |
 
-Before [running the agent](3-run-the-agent-locally.md) on the same case, reset the lab **only when ready to discard your changes**. Use `make reset` with the same group, region, SKU, and name suffix used for your build.
+## Reset
+
+The agent uses the same tickets and refuses resolved ones, so undo your changes before stage 3. This discards everything you did here:
+
+```powershell
+make reset
+```
+
+If you chose your own group, region, SKU or name suffix in stage 1, use the same values here.
+
+Next: [3. Run the agent locally](3-run-the-agent-locally.md)

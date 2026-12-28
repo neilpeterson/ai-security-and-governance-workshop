@@ -5,7 +5,8 @@
 #   make test     run every test; needs no Azure
 #
 # Options: IP=203.0.113.7 if yours can't be detected, RG=name and LOCATION=region to deploy elsewhere,
-# PYTHON=/path/to/python to choose the interpreter.
+# PYTHON=/path/to/python to choose the interpreter. APP_SERVICE_SKU and REGIONAL_NAME_SUFFIX are
+# explained in workshop/run/1-deploy-azure.md.
 
 RG ?= rg-ai-mock-source-msft-lab
 LOCATION ?= westus3

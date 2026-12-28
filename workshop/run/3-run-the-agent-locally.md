@@ -18,8 +18,9 @@ Run this first, and again whenever you open a new terminal. It makes the new res
 
 ```powershell
 cd build/workflow
+$RG = 'rg-ai-mock-source-msft-lab'
 function output($name) {
-  az deployment group show --resource-group rg-ai-mock-source-msft-lab --name northwind-estate `
+  az deployment group show --resource-group $RG --name northwind-estate `
     --query "properties.outputs.$name.value" --output tsv
 }
 # Northwind's systems

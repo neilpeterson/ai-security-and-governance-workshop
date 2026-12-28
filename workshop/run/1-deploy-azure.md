@@ -17,7 +17,7 @@ This stage creates nothing for the agent. Its model, search index and invoice re
 You need [Homebrew](https://brew.sh) and an Azure subscription where you can create resources and role assignments.
 
 ```powershell
-brew install azure-cli python@3.13 sqlcmd
+brew install azure-cli python@3.13
 brew tap microsoft/mssql-release https://github.com/Microsoft/homebrew-mssql-release
 $env:HOMEBREW_ACCEPT_EULA = 'Y'
 brew install msodbcsql18
@@ -46,9 +46,12 @@ make build
 
 It finds your public IP address, creates the `rg-ai-mock-source-msft-lab` resource group in West US 3, loads the data, deploys the ticket API and installs the agent's Python packages. It ends with the API's address.
 
-To use another group or region, run `make build RG=<name> LOCATION=<region>`. Then use the same values with `make reset`, and the same group name wherever these guides set `$RG`.
+To use another group or region, run `make build RG=<name> LOCATION=<region>`. Then:
 
-If your subscription has no B1 quota, use a region that admits both new Basic SQL databases and your chosen Linux App Service plan. For example, `make build RG=<name> LOCATION=westus3 APP_SERVICE_SKU=P0v3` uses a more expensive Premium plan. If an earlier attempt left a plan and identity in the same group but in another region, add `REGIONAL_NAME_SUFFIX=-westus3` to avoid a name collision. Reuse the same settings on later builds and resets; changing regions does not delete the old resources.
+- Use the same values every time you run `make build` or `make reset`. Without them, `make` deploys a second copy to the default group. To set them once for a terminal, run `$env:RG = '<name>'` and `$env:LOCATION = '<region>'`, which `make` reads.
+- Use the same group name wherever these guides say `rg-ai-mock-source-msft-lab`, and for `$ESTATE` in `build/deploy/settings.ps1` before stage 4.
+
+If your subscription has no B1 quota, use a region that admits both new Basic SQL databases and your chosen Linux App Service plan. For example, `make build RG=<name> LOCATION=westus3 APP_SERVICE_SKU=P0v3` uses a more expensive Premium plan. If an earlier attempt left a plan and identity in the same group but in another region, add `REGIONAL_NAME_SUFFIX=-westus3` to avoid a name collision. Reuse these settings on later builds and resets too; changing regions does not delete the old resources.
 
 ## 4. Check it
 

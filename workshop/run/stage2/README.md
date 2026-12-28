@@ -4,10 +4,10 @@ Play the investigating clerk and the approving clerk for Northwind ticket **EX-4
 
 ## Run the walkthrough
 
-From the **repository root**, run this for the deployed workshop:
+From the **repository root**, run this. If you deployed to another resource group, use its name:
 
 ```powershell
-pwsh -File ./workshop/run/stage2/run.ps1 -ResourceGroup rg-ai-security-lab-msft-lab
+pwsh -File ./workshop/run/stage2/run.ps1 -ResourceGroup rg-ai-mock-source-msft-lab
 ```
 
 Use PowerShell 7 on macOS, keep your Azure CLI session signed in, and use the same public IP allowed by the deployment. The scripts use the ODBC driver and `seed-data/.venv` from `make build`; they don't need `sqlcmd`. By default the runner uses the current subscription and saves downloads and the email draft in `~/northwind-work`. Pass `-Subscription <id>` or `-WorkDir <path>` to override those defaults.
@@ -32,7 +32,7 @@ Press Enter to start each step, or type `stop` at a step prompt to leave the wal
 Instead of using the runner, open `pwsh` at the repo root and run **one line at a time**. Keep the same terminal open and include the leading dot and space: this keeps the helper functions, timer, and calculated amounts available for later steps.
 
 ```powershell
-. ./workshop/run/stage2/00-connect.ps1 -ResourceGroup rg-ai-security-lab-msft-lab
+. ./workshop/run/stage2/00-connect.ps1 -ResourceGroup rg-ai-mock-source-msft-lab
 . ./workshop/run/stage2/01-take-ticket.ps1
 . ./workshop/run/stage2/02-check-order.ps1
 . ./workshop/run/stage2/03-read-invoice.ps1

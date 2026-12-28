@@ -11,7 +11,9 @@ param adminName string
 // Regions differ by subscription: East US 2 refused new SQL servers, and Central US had no App Service quota.
 param location string = resourceGroup().location
 
+@description('App Service plan size. Some subscriptions have no quota for B1.')
 param appServiceSku string = 'B1'
+
 @description('Optional suffix for names that would collide with an existing deployment in another region.')
 param regionalNameSuffix string = ''
 

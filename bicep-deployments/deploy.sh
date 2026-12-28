@@ -3,7 +3,8 @@
 #
 #   ./deploy.sh <your-public-ip> [resource-group] [location]
 #
-# Set SEED_RESET=true to replace data that is already loaded.
+# Set SEED_RESET=true to replace data that is already loaded. APP_SERVICE_SKU and
+# REGIONAL_NAME_SUFFIX are optional: see workshop/run/1-deploy-azure.md.
 set -euo pipefail
 
 IP="${1:?Usage: ./deploy.sh <your-public-ip> [resource-group] [location]}"
