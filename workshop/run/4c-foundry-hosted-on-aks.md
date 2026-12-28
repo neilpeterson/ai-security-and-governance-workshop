@@ -11,7 +11,7 @@ foreach ($service in 'ContainerService', 'KubernetesConfiguration', 'ManagedIden
   az provider register --namespace "Microsoft.$service" --wait
 }
 $AKS = 'aks-agent'
-$SUBNET = az network vnet subnet show --resource-group $PLATFORM --vnet-name vnet-agent --name aks --query id --output tsv
+$SUBNET = az network vnet subnet show --resource-group $ESTATE --vnet-name vnet-agent --name aks --query id --output tsv
 
 az aks create --name $AKS --resource-group $PLATFORM --location $LOCATION --output none `
   --node-count 1 --node-vm-size Standard_D4ds_v5 --os-sku AzureLinux --no-ssh-key `
@@ -80,6 +80,7 @@ Foundry's own parts are in `foundry-system`. The agent's pods are in a namespace
 
 ## Good to know
 
+- **This Foundry resource doesn't follow the rules that the others do.** The command that connects a cluster has no options for the firewall, outbound limits or audit logs, and the preview's documentation doesn't say whether it works with them. If your organization enforces them, expect this step to be refused.
 - **Foundry reaches the cluster over the public internet here,** signed in with Entra. A private route needs a network on the Foundry resource as well.
 - **If creating the resource fails** with "not authorized to run commands on the configured AKS cluster", Microsoft's [announcement](https://devblogs.microsoft.com/foundry/hosted-agents-on-your-own-aks-public-preview/) says to give the hosting identity the **Azure Kubernetes Service Cluster Admin Role** and **Azure Kubernetes Service RBAC Cluster Admin**, then delete and purge the resource and try again.
 

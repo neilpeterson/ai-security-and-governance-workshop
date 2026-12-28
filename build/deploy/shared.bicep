@@ -1,5 +1,5 @@
-// What every way of hosting the agent needs: a network that reaches Northwind's systems privately,
-// a registry for the image, and a place to keep drafts until a person approves them.
+// What every way of hosting the agent needs: private endpoints for Northwind's systems, in the network that
+// make build creates, a registry for the image, and a place to keep drafts until a person approves them.
 
 @description('The public IPv4 address that approvals come from.')
 param clientIp string
@@ -11,6 +11,7 @@ param estateStorageName string
 param ticketApiName string
 @description('The ending that Northwind\'s resource names share.')
 param suffix string
+@description('The network\'s region. Private endpoints have to be in the same one.')
 param location string = resourceGroup().location
 
 resource sql 'Microsoft.Sql/servers@2023-08-01' existing = {
@@ -26,25 +27,11 @@ resource ticketApi 'Microsoft.Web/sites@2024-04-01' existing = {
   scope: resourceGroup(estateGroup)
 }
 
-resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
+resource network 'Microsoft.Network/virtualNetworks@2024-05-01' existing = {
   name: 'vnet-agent'
-  location: location
-  properties: {
-    addressSpace: { addressPrefixes: ['10.40.0.0/16'] }
-    subnets: [
-      { name: 'endpoints', properties: { addressPrefix: '10.40.0.0/24' } }
-      { name: 'container-apps', properties: { addressPrefix: '10.40.1.0/24', delegations: [containerAppsDelegation] } }
-      { name: 'foundry', properties: { addressPrefix: '10.40.2.0/24', delegations: [containerAppsDelegation] } }
-      { name: 'aks', properties: { addressPrefix: '10.40.3.0/24' } }
-    ]
-  }
+  scope: resourceGroup(estateGroup)
 
   resource endpoints 'subnets' existing = { name: 'endpoints' }
-}
-// Foundry's hosted agents use the same delegation as Container Apps, in a subnet of their own.
-var containerAppsDelegation = {
-  name: 'container-apps'
-  properties: { serviceName: 'Microsoft.App/environments' }
 }
 
 resource state 'Microsoft.Storage/storageAccounts@2023-05-01' = {
@@ -87,6 +74,7 @@ resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' = {
 }
 
 // Private endpoints, because Northwind's firewalls admit addresses and a hosted agent has no fixed one.
+// Foundry and contract search already have theirs, from bicep-deployments/agent-services.bicep.
 var targets = [
   { name: 'sql', id: sql.id, group: 'sqlServer', zone: 'privatelink${environment().suffixes.sqlServerHostname}' }
   { name: 'files', id: files.id, group: 'file', zone: 'privatelink.file.${environment().suffixes.storage}' }

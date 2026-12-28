@@ -1,12 +1,13 @@
 # Runs Northwind's systems on Azure. Works with the make that macOS ships (3.81).
 #
-#   make build    deploy the systems, load the data and install the workflow
+#   make build    deploy the systems and the agent's services, load the data and install the workflow
 #   make reset    put Northwind's data back as it was, and delete the workflow's drafts
 #   make test     run every test; needs no Azure
 #
 # Options: IP=203.0.113.7 if yours can't be detected, RG=name and LOCATION=region to deploy elsewhere,
-# PYTHON=/path/to/python to choose the interpreter. APP_SERVICE_SKU and REGIONAL_NAME_SUFFIX are
-# explained in workshop/run/1-deploy-azure.md.
+# PYTHON=/path/to/python to choose the interpreter, AI=false to leave out Foundry, its models and search.
+# AI_LOCATION, AI_PUBLIC_ACCESS, MODEL_CAPACITY, APP_SERVICE_SKU and REGIONAL_NAME_SUFFIX are explained in
+# workshop/run/1-deploy-azure.md.
 
 RG ?= rg-ai-mock-source-msft-lab
 LOCATION ?= westus3
@@ -21,7 +22,7 @@ RUN := $(CURDIR)/$(WORKFLOW_ENV)/bin/python -m unittest discover
 .PHONY: help build deploy reset test check-python
 
 help:
-	@echo "make build   Deploy Northwind's systems to Azure, load the data and install the workflow"
+	@echo "make build   Deploy Northwind's systems and the agent's services, load the data and install the workflow"
 	@echo "make reset   Put Northwind's data back as it was, and delete the workflow's drafts"
 	@echo "make test    Run every test; needs no Azure"
 

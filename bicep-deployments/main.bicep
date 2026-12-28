@@ -1,4 +1,5 @@
-// Northwind's mock estate (module 2.1): Azure SQL, a storage account and the ticket API.
+// Northwind's mock estate (module 2.1): Azure SQL, a storage account and the ticket API. Also the services
+// the agent needs, in agent-services.bicep, unless deployAi is false.
 // Every service has a public endpoint that admits only clientIp. SQL also admits the API.
 
 @description('The one public IPv4 address allowed in. deploy.sh passes it, so it is never stored in the repo.')
@@ -16,6 +17,19 @@ param appServiceSku string = 'B1'
 
 @description('Optional suffix for names that would collide with an existing deployment in another region.')
 param regionalNameSuffix string = ''
+
+@description('Also deploy Foundry, its models and contract search. Stages 1 and 2 do not need them.')
+param deployAi bool = true
+
+@description('Region for the agent\'s services. It can differ from location, because fewer regions offer them all.')
+param aiLocation string = 'swedencentral'
+
+@description('Enabled admits only clientIp to Foundry and search. Disabled leaves only their private endpoints.')
+@allowed(['Enabled', 'Disabled'])
+param aiPublicNetworkAccess string = 'Enabled'
+
+@description('Thousands of tokens a minute for each model deployment.')
+param modelCapacity int = 50
 
 var suffix = take(uniqueString(resourceGroup().id, location), 8)
 
@@ -139,6 +153,18 @@ module firewall 'sql-firewall.bicep' = {
   }
 }
 
+module agentServices 'agent-services.bicep' = if (deployAi) {
+  name: 'agent-services'
+  params: {
+    clientIp: clientIp
+    adminObjectId: adminObjectId
+    suffix: suffix
+    publicNetworkAccess: aiPublicNetworkAccess
+    modelCapacity: modelCapacity
+    location: aiLocation
+  }
+}
+
 output sqlServer string = sql.properties.fullyQualifiedDomainName
 output sqlDatabase string = sql::database.name
 output filesEndpoint string = storage.properties.primaryEndpoints.file
@@ -146,3 +172,13 @@ output apiName string = api.name
 output apiUrl string = 'https://${api.properties.defaultHostName}'
 output apiIdentityName string = apiIdentity.name
 output apiIdentityClientId string = apiIdentity.properties.clientId
+
+// Empty when deployAi is false.
+output aiLocation string = deployAi ? aiLocation : ''
+output foundryName string = deployAi ? agentServices!.outputs.foundryName : ''
+output searchName string = deployAi ? agentServices!.outputs.searchName : ''
+output foundryEndpoint string = deployAi ? agentServices!.outputs.foundryEndpoint : ''
+output projectEndpoint string = deployAi ? agentServices!.outputs.projectEndpoint : ''
+output searchEndpoint string = deployAi ? agentServices!.outputs.searchEndpoint : ''
+output modelName string = deployAi ? agentServices!.outputs.modelName : ''
+output logsId string = deployAi ? agentServices!.outputs.logsId : ''

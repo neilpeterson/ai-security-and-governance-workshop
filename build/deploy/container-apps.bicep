@@ -2,12 +2,17 @@
 
 param image string
 param registryName string
+@description('The resource group that holds the network.')
+param estateGroup string
 @description('The agent\'s settings, as a list of name and value.')
 param settings array
 param location string = resourceGroup().location
 
 resource registry 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = { name: registryName }
-resource subnet 'Microsoft.Network/virtualNetworks/subnets@2024-05-01' existing = { name: 'vnet-agent/container-apps' }
+resource subnet 'Microsoft.Network/virtualNetworks/subnets@2024-05-01' existing = {
+  name: 'vnet-agent/container-apps'
+  scope: resourceGroup(estateGroup)
+}
 
 resource identity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
   name: 'id-agent-container-apps'

@@ -4,12 +4,16 @@ Foundry runs the container on its own compute, joined to your network. The agent
 
 ## 1. Create the Foundry resource
 
-This one only hosts the agent. It has the network from step 3 of guide 4, and no models:
+This one only hosts the agent. It joins the network that `make build` created, and has no models. It can't share the resource that has them: Foundry accepts a network only when a resource is created, so you would have to delete the models' resource to change or remove it.
+
+Like the first, it takes no API keys, admits only your IP address and keeps audit logs:
 
 ```powershell
+$IP = Invoke-RestMethod https://api.ipify.org
 az deployment group create --resource-group $PLATFORM --name agent-foundry-hosted --output none `
   --template-file build/deploy/foundry-hosted.bicep `
-  --parameters name=$HOSTED registryName=$REGISTRY adminObjectId=$ME
+  --parameters name=$HOSTED registryName=$REGISTRY adminObjectId=$ME `
+    clientIp=$IP estateGroup=$ESTATE logsId=$LOGS location=$LOCATION
 ```
 
 It also gives you the **Foundry User** role on the resource, which you need even as the subscription's owner. Wait about 10 minutes for it to work.
@@ -20,7 +24,7 @@ It also gives you the **Foundry User** role on the resource, which you need even
 ./build/deploy/deploy-hosted-agent.ps1 -HostAccount $HOSTED
 ```
 
-This creates a version of the agent from your image, waits until it is active, then gives its new identity the same five grants as the other hosts. A 401 or 403 means that your role isn't working yet.
+This creates a version of the agent from your image, waits until it is active, then gives its new identity the same five grants as the other hosts. A 401 or 403 means that your role isn't working yet, or that your IP address changed. For a new address, run step 1 again.
 
 ## 3. Check the connections
 
