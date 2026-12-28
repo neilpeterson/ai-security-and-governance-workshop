@@ -2,6 +2,7 @@ agent-framework-core~=1.29
 agent-framework-foundry~=2.1
 azure-ai-contentunderstanding~=1.1
 azure-identity~=1.19
+azure-monitor-opentelemetry~=1.8.10  # Sends traces to Application Insights when WORKFLOW_TRACING is true.
 azure-search-documents~=12.1
 azure-storage-blob~=12.20
 azure-storage-file-share~=12.20

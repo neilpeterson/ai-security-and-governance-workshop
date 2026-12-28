@@ -321,20 +321,15 @@ A ticket runs only once. To start over, run `make -C ../.. reset`, which puts No
 
 ## 8. Trace and score
 
-**Traces** explain one run. `make build` connected the project to an Application Insights resource, `appi-agent-services`. Install the exporter:
+**Traces** explain one run. `make build` connected the project to an Application Insights resource, `appi-agent-services`. The workflow sends its traces there when you ask it to:
 
 ```powershell
-.venv/bin/pip install "azure-monitor-opentelemetry>=1.8.10,<2"
+$env:WORKFLOW_TRACING = 'true'
 ```
 
-In [\_\_main\_\_.py](../build/workflow/exceptions_workflow/__main__.py), add two lines after `parts = settings.parts()`:
+Each run then shows its workflow steps, model calls, tool calls and tokens. The trace for a ticket is named after the command and the ticket, such as `run EX-4438`. Approving is a separate command, so it has a trace of its own. You need Log Analytics Reader on the resource to view them.
 
-```python
-    if os.environ.get("FOUNDRY_PROJECT_ENDPOINT"):
-        await parts.client.configure_azure_monitor()
-```
-
-Each run then shows its workflow steps, model calls, tool calls and tokens. You need Log Analytics Reader on the resource to view them. Prompts and answers are left out by default. Keep it that way outside development, because they include contract text.
+Prompts, answers and the agent's search words are left out, because they include contract text. To record them while you develop, also set `$env:WORKFLOW_TRACE_CONTENT = 'true'`. Anyone who can read the traces can then read the contracts they quote, V-013's included.
 
 **Check:** find the run for an amendment ticket, such as EX-4438. You should see the investigator, its searches and a separate resolver call.
 
