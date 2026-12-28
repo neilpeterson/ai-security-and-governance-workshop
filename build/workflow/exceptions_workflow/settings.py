@@ -57,6 +57,20 @@ def model_client():
                              function_invocation_configuration=STEP_LIMITS)
 
 
+def _on(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() == "true"
+
+
+async def start_tracing(client) -> None:
+    """Send this process's traces to the Application Insights resource connected to the model's Foundry project.
+
+    Off unless WORKFLOW_TRACING is true. Prompts, answers and search words are left out unless
+    WORKFLOW_TRACE_CONTENT is true as well, because they include contract text.
+    """
+    if _on("WORKFLOW_TRACING"):
+        await client.configure_azure_monitor(enable_sensitive_data=_on("WORKFLOW_TRACE_CONTENT"))
+
+
 def erp() -> Erp:
     return Erp(*_env("SQL_SERVER", "SQL_DATABASE"), _credential())
 

@@ -17,9 +17,12 @@ import asyncio
 import sys
 
 import httpx
+from opentelemetry import trace
 
 from . import checks, settings
 from .service import ExceptionService, Run
+
+TRACER = trace.get_tracer(__name__)  # Records nothing until settings.start_tracing sets up an exporter.
 
 
 def card(run: Run) -> str:
@@ -80,6 +83,8 @@ async def main() -> int:
             print("\n".join(lines))
             return 1 if failed else 0
         parts = settings.parts()
+        if args.command not in ("show", "pending"):  # These only read saved drafts.
+            await settings.start_tracing(parts.client)
         async with httpx.AsyncClient(base_url=settings.ticket_api(), timeout=60) as http:
             return await act(args, settings.service(parts, http, settings.state_folder()))
     except (PermissionError, LookupError, ValueError) as error:
@@ -87,12 +92,19 @@ async def main() -> int:
         return 1
 
 
+def traced(command: str, ticket: str):
+    """One trace for each command on a ticket, named after both. An error's text could quote a contract, so it stays out."""
+    return TRACER.start_as_current_span(f"{command} {ticket}", attributes={"ticket_id": ticket},
+                                        record_exception=False, set_status_on_exception=False)
+
+
 async def start_all(service: ExceptionService, tickets: list[str]) -> tuple[list[str], int]:
     """Start each ticket. Returns a line for each one, and how many failed."""
     lines, failed = [], 0
     for ticket in tickets:
         try:
-            run = await service.start(ticket)
+            with traced("run", ticket):
+                run = await service.start(ticket)
             detail = f"{run.case.draft.resolution}, needs {run.required_role}" if run.case and run.case.draft else ""
             lines.append(f"{ticket}: {run.status} {detail or '; '.join(run.reasons)}")
         except Exception as error:  # One bad ticket must not stop the rest.
@@ -115,14 +127,16 @@ async def act(args, service: ExceptionService) -> int:
                   + ("  OVERDUE" if run.overdue else ""))
         return 0
     if args.command == "retry":
-        run = await service.retry(args.ticket)
+        with traced("retry", args.ticket):
+            run = await service.retry(args.ticket)
         print(f"{run.ticket_id}: {run.status}")
         return 0
     who = settings.person(settings.signed_in_as())
     if args.command == "show":
         print(card(service.view(args.ticket, who)))
         return 0
-    run = await service.decide(args.ticket, who, args.command == "approve", args.note)
+    with traced(args.command, args.ticket):
+        run = await service.decide(args.ticket, who, args.command == "approve", args.note)
     print(f"{run.ticket_id}: {run.status}")
     for entry in run.case.log[-4:]:
         print(f"  {entry.step}: {entry.note}")

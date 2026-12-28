@@ -29,6 +29,7 @@ It runs on your computer and uses Azure for everything else. [Run the agent loca
 | Model | `FOUNDRY_PROJECT_ENDPOINT`, `FOUNDRY_MODEL` |
 | Contract search | `SEARCH_ENDPOINT`, `SEARCH_INDEX`, optional `SEARCH_SEMANTIC_CONFIGURATION` |
 | Invoice reader | `CONTENT_UNDERSTANDING_ENDPOINT`, optional `INVOICE_ANALYZER` |
+| Traces, off by default | `WORKFLOW_TRACING=true` sends them to Application Insights. `WORKFLOW_TRACE_CONTENT=true` adds prompts, answers and search words, which include contract text |
 
 Run `create-index` and `create-analyzer` once each. Then, in this folder:
 

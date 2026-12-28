@@ -36,6 +36,7 @@ $env:SEARCH_ENDPOINT = output searchEndpoint
 $env:SEARCH_INDEX = 'contracts'
 $env:SEARCH_SEMANTIC_CONFIGURATION = 'clauses'
 $env:PEOPLE_FILE = "$HOME/northwind-people.json"
+$env:WORKFLOW_TRACING = 'true'
 
 "$env:TICKET_API  $env:FOUNDRY_PROJECT_ENDPOINT  $env:SEARCH_ENDPOINT"
 ```
@@ -100,6 +101,8 @@ Get-ChildItem state/outbox
 
 The ticket should be `resolved`, recommended by `exceptions-workflow` and approved by `your.name`. The supplier's email is saved in `state/outbox`, because the mock systems can't send one.
 
+**See the trace.** Traces take a few minutes to arrive. In the [Azure portal](https://portal.azure.com), open `appi-agent-services`, then **Search**, and look for `run EX-4568`. It shows each step, the agent's searches and the model calls. The approval has its own trace, `approve EX-4568`. Prompts and search words are left out: [guide 5](../5-create-an-agent.md#8-trace-and-score) shows how to include them.
+
 ## 4. Try the cases it should stop
 
 ```powershell
@@ -136,6 +139,7 @@ The search index and the invoice reader stay as they are. To delete everything, 
 | `is already resolved` | Run `make -C ../.. reset` |
 | Northwind's systems refuse you | Your IP address changed. Run `make -C ../.. build` |
 | `429` during a run | Run `make -C ../.. build MODEL_CAPACITY=100`, or as much as your quota allows |
+| An error about Application Insights or `telemetry` | Run `$env:WORKFLOW_TRACING = 'false'` to carry on without traces |
 | `failed` after a dropped connection | `.venv/bin/python -m exceptions_workflow retry <ticket>` |
 
 Next: [4. Deploy the agent to Azure](4-deploy-the-agent.md)
