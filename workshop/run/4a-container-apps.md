@@ -8,7 +8,7 @@ The agent runs as a job: it starts, drafts, saves the draft and stops. Do steps 
 $settings = ConvertTo-Json -Compress @($AGENT_SETTINGS.GetEnumerator() | ForEach-Object { @{ name = $_.Key; value = $_.Value } })
 az deployment group create --resource-group $PLATFORM --name agent-container-apps --output none `
   --template-file build/deploy/container-apps.bicep `
-  --parameters image=$IMAGE registryName=$REGISTRY "settings=$settings"
+  --parameters image=$IMAGE registryName=$REGISTRY estateGroup=$ESTATE location=$LOCATION "settings=$settings"
 ```
 
 This creates the job, its managed identity, and a log workspace.

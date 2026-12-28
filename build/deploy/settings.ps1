@@ -2,11 +2,10 @@
 #
 #   . ./build/deploy/settings.ps1
 #
-# It creates nothing. The names match the ones guide 3 makes.
+# It creates nothing.
 
 $ESTATE = 'rg-ai-mock-source-msft-lab'
 $PLATFORM = 'rg-agent-platform'
-$LOCATION = 'swedencentral'
 
 function output($name) {
   az deployment group show --resource-group $ESTATE --name northwind-estate --query "properties.outputs.$name.value" --output tsv
@@ -18,10 +17,15 @@ $TICKET_API = output apiUrl
 $TICKET_API_NAME = output apiName
 if (-not ($SQL_SERVER -and $FILES_ENDPOINT -and $TICKET_API)) { throw "Northwind's systems weren't found. Do guide 1 first." }
 
+# The agent's services, from the same deployment.
+$LOCATION = output aiLocation
+$FOUNDRY = output foundryName                # holds the models and the invoice reader
+$SEARCH = output searchName
+$LOGS = output logsId
+if (-not $FOUNDRY) { throw 'Foundry was not found. Run make build without AI=false.' }
+
 $ESTATE_STORAGE = ([uri]$FILES_ENDPOINT).Host.Split('.')[0]
 $SUFFIX = $ESTATE_STORAGE.Substring(4)
-$FOUNDRY = "foundry-northwind-$SUFFIX"       # holds the models and the invoice reader
-$SEARCH = "search-northwind-$SUFFIX"
 $HOSTED = "foundry-hosted-$SUFFIX"           # runs the agent, option B
 $HOSTED_AKS = "foundry-aks-$SUFFIX"          # runs the agent, option C
 $REGISTRY = "acragent$SUFFIX"
@@ -36,10 +40,10 @@ $AGENT_SETTINGS = [ordered]@{
   SQL_DATABASE                   = $SQL_DATABASE
   FILES_ENDPOINT                 = $FILES_ENDPOINT
   TICKET_API                     = $TICKET_API
-  MODEL_PROJECT_ENDPOINT         = "https://$FOUNDRY.services.ai.azure.com/api/projects/northwind-exceptions"
-  FOUNDRY_MODEL                  = 'gpt-5.2'
-  CONTENT_UNDERSTANDING_ENDPOINT = "https://$FOUNDRY.services.ai.azure.com"
-  SEARCH_ENDPOINT                = "https://$SEARCH.search.windows.net"
+  MODEL_PROJECT_ENDPOINT         = output projectEndpoint
+  FOUNDRY_MODEL                  = output modelName
+  CONTENT_UNDERSTANDING_ENDPOINT = output foundryEndpoint
+  SEARCH_ENDPOINT                = output searchEndpoint
   SEARCH_INDEX                   = 'contracts'
   SEARCH_SEMANTIC_CONFIGURATION  = 'clauses'
   WORKFLOW_STATE_URL             = "https://$STATE_STORAGE.blob.core.windows.net/agent-state"

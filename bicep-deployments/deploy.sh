@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# Deploy the mock estate, upload the ticket API and load the data.
+# Deploy the mock estate and the agent's services, upload the ticket API and load the data.
 #
 #   ./deploy.sh <your-public-ip> [resource-group] [location]
 #
-# Set SEED_RESET=true to replace data that is already loaded. APP_SERVICE_SKU and
-# REGIONAL_NAME_SUFFIX are optional: see workshop/run/1-deploy-azure.md.
+# Set SEED_RESET=true to replace data that is already loaded. APP_SERVICE_SKU,
+# REGIONAL_NAME_SUFFIX, AI, AI_LOCATION, AI_PUBLIC_ACCESS and MODEL_CAPACITY are optional: see workshop/run/1-deploy-azure.md.
 set -euo pipefail
 
 IP="${1:?Usage: ./deploy.sh <your-public-ip> [resource-group] [location]}"
 RG="${2:-rg-ai-mock-source-msft-lab}"
 LOCATION="${3:-westus3}"
+AI="${AI:-true}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 output() {
@@ -35,7 +36,13 @@ az deployment group create --resource-group "$RG" --name northwind-estate --outp
   --template-file "$ROOT/bicep-deployments/main.bicep" \
   --parameters clientIp="$IP" location="$LOCATION" \
     appServiceSku="${APP_SERVICE_SKU:-B1}" regionalNameSuffix="${REGIONAL_NAME_SUFFIX:-}" \
-    adminObjectId="$(claim oid)" adminName="$(claim upn)"
+    adminObjectId="$(claim oid)" adminName="$(claim upn)" \
+    deployAi="$AI" aiLocation="${AI_LOCATION:-swedencentral}" \
+    aiPublicNetworkAccess="${AI_PUBLIC_ACCESS:-Enabled}" modelCapacity="${MODEL_CAPACITY:-50}" || {
+  [[ "$AI" != "true" ]] ||
+    echo "If Foundry, a model or search failed, add AI=false to deploy only what stages 1 and 2 need." >&2
+  exit 1
+}
 
 echo "2/3 Data"
 VENV="$ROOT/seed-data/.venv"

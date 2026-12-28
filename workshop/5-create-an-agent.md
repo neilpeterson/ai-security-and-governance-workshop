@@ -37,7 +37,7 @@ az login
 make build
 ```
 
-This deploys the ticket API, the ERP and the file share, loads the data and installs the workflow. If you have already deployed, it leaves the loaded SQL rows alone.
+This deploys the ticket API, the ERP and the file share, and the agent's services that steps 3 to 5 use. It then loads the data and installs the workflow. If you have already deployed, it leaves the loaded SQL rows alone.
 
 If you have worked any tickets by hand, run `make reset` first. The agent uses the same tickets, and it refuses one that is already resolved.
 
@@ -112,47 +112,29 @@ Three rules to carry to any process:
 
 Start with one deployment for both model steps. Try a second model only when you have scores to compare.
 
-You need Azure CLI 2.80 or later, and either Owner on the subscription or the rights to create resources and assign roles. The commands use Sweden Central, which offers every service here. In December 2026, East US 2 was not accepting new search services on dedicated tiers such as Basic. Choose a name that is unique across Azure:
+`make build` created a Foundry resource, a project and two deployments, from [agent-services.bicep](../bicep-deployments/agent-services.bicep). These choices in it carry over to other projects:
+
+| Choice | Why |
+|--------|-----|
+| Entra sign-in only, no API keys | Every call has a name behind it, and there is no key to leak |
+| A firewall that admits only your IP address, plus a private endpoint | You can work from your Mac, and a hosted agent uses the private network |
+| Outbound access restricted | The resource can't be used to send data elsewhere |
+| Audit logs kept for 90 days | You can show who called what |
+| You get **Foundry User**, not Owner | Enough to call the model, not to change the resource. Azure called this role Azure AI User until recently |
+| Sweden Central | It offers every service here. In December 2026, East US 2 was not accepting new search services on dedicated tiers such as Basic |
+
+The deployments use `GlobalStandard`, which may process prompts outside your region. If your contracts can't leave it, choose a regional SKU that your region offers and change it in the template:
 
 ```powershell
-$PLATFORM = 'rg-agent-platform'
-$LOCATION = 'swedencentral'
-$FOUNDRY = '<unique-name>'
-$MODEL = 'gpt-5.2'
-$ME = az ad signed-in-user show --query id --output tsv
-
-az group create --name $PLATFORM --location $LOCATION
-az cognitiveservices account create --name $FOUNDRY --resource-group $PLATFORM --location $LOCATION `
-  --kind AIServices --sku S0 --custom-domain $FOUNDRY --assign-identity --allow-project-management true
-az cognitiveservices account project create --name $FOUNDRY --resource-group $PLATFORM --location $LOCATION `
-  --project-name northwind-exceptions
+az cognitiveservices model list --location swedencentral --output table `
+  --query "[?model.name=='gpt-5.2'].{version:model.version, skus:join(', ', model.skus[].name)}"
 ```
 
-Check which versions your region offers, then deploy:
+Point the workflow at the model:
 
 ```powershell
-az cognitiveservices model list --location $LOCATION --output table `
-  --query "[?model.name=='$MODEL'].{version:model.version, skus:join(', ', model.skus[].name)}"
-az cognitiveservices account deployment create --name $FOUNDRY --resource-group $PLATFORM `
-  --deployment-name $MODEL --model-name $MODEL --model-version 2025-12-11 --model-format OpenAI `
-  --sku-name GlobalStandard --sku-capacity 50
-```
-
-`GlobalStandard` may process prompts outside your region. If your contracts can't leave it, choose a regional SKU from the list.
-
-Give yourself access. The ID is the **Foundry User** role, which Azure called Azure AI User until recently:
-
-```powershell
-$FOUNDRY_ID = az cognitiveservices account show --name $FOUNDRY --resource-group $PLATFORM --query id --output tsv
-az role assignment create --role 53ca6127-db72-4b80-b1b0-d745d6d5456d `
-  --assignee-object-id $ME --assignee-principal-type User --scope $FOUNDRY_ID
-```
-
-Role assignments can take several minutes to work. Then point the workflow at the model:
-
-```powershell
-$env:FOUNDRY_PROJECT_ENDPOINT = "https://$FOUNDRY.services.ai.azure.com/api/projects/northwind-exceptions"
-$env:FOUNDRY_MODEL = $MODEL
+$env:FOUNDRY_PROJECT_ENDPOINT = output projectEndpoint
+$env:FOUNDRY_MODEL = output modelName
 ```
 
 **Check:** the model should answer.
@@ -182,28 +164,16 @@ This is retrieval-augmented generation (RAG): search finds the relevant passages
 | What to store beside the text | Vendor, document type, allowed group | Filters need them |
 | Who sets the filter | Code | The model picks search words. It can't pick a vendor or widen its access |
 
-The portal's import wizard is a good way to learn how indexing works, but it splits text by length and adds no vendor or group fields. The workflow has its own command, which reads the documents from Northwind's file shares:
+The portal's import wizard is a good way to learn how indexing works, but it splits text by length and adds no vendor or group fields. The workflow has its own command, which reads the documents from Northwind's file shares. `make build` created the search service and gave you the two roles that building an index needs, which can take 10 minutes to work:
 
 ```powershell
-$SEARCH = '<unique-name>'
-az search service create --name $SEARCH --resource-group $PLATFORM --location $LOCATION `
-  --sku basic --semantic-search free --disable-local-auth true
-$SEARCH_ID = az search service show --name $SEARCH --resource-group $PLATFORM --query id --output tsv
-foreach ($role in 'Search Service Contributor', 'Search Index Data Contributor') {
-  az role assignment create --role $role --assignee-object-id $ME --assignee-principal-type User --scope $SEARCH_ID
-}
-```
-
-Wait about 10 minutes for the roles to work, then build the index:
-
-```powershell
-$env:SEARCH_ENDPOINT = "https://$SEARCH.search.windows.net"
+$env:SEARCH_ENDPOINT = output searchEndpoint
 $env:SEARCH_INDEX = 'contracts'
 $env:SEARCH_SEMANTIC_CONFIGURATION = 'clauses'
 .venv/bin/python -m exceptions_workflow create-index
 ```
 
-It should report 359 clauses. `--disable-local-auth` turns API keys off. The command won't replace an existing index, so delete the index first when documents change. In production, an indexer would pick up new contracts.
+It should report 359 clauses. The command won't replace an existing index, so delete the index first when documents change. In production, an indexer would pick up new contracts.
 
 **Check permissions first, then quality.** Ask for a confidential clause as each group:
 
@@ -233,14 +203,10 @@ Use extraction when you already hold the document and need named fields from it.
 - **Validate in code.** Do the lines add up to the total? Do the invoice, order and vendor match the ERP? A failure goes to a person.
 - **Give strange text somewhere to land.** The analyzer has an `OtherText` field for anything that isn't normal invoice content. The approver sees it and no later model step does.
 
-Azure Content Understanding does this on the same Foundry resource. It needs a chat model and an embedding model:
+Azure Content Understanding does this on the same Foundry resource. It needs a chat model and an embedding model, and `make build` deployed both:
 
 ```powershell
-az cognitiveservices account deployment create --name $FOUNDRY --resource-group $PLATFORM `
-  --deployment-name text-embedding-3-large --model-name text-embedding-3-large --model-version 1 `
-  --model-format OpenAI --sku-name GlobalStandard --sku-capacity 50
-
-$env:CONTENT_UNDERSTANDING_ENDPOINT = "https://$FOUNDRY.services.ai.azure.com"
+$env:CONTENT_UNDERSTANDING_ENDPOINT = output foundryEndpoint
 @'
 import os
 from azure.ai.contentunderstanding import ContentUnderstandingClient
@@ -253,7 +219,7 @@ client.update_defaults(model_deployments={
 .venv/bin/python -m exceptions_workflow create-analyzer
 ```
 
-The Python block tells the service which deployment to use for each model name. If you deployed a different chat model, change it there and in `INVOICE_ANALYZER` in [azure.py](../build/workflow/exceptions_workflow/azure.py).
+The Python block tells the service which deployment to use for each model name. If you deploy a different chat model, change it there, in [agent-services.bicep](../bicep-deployments/agent-services.bicep) and in `INVOICE_ANALYZER` in [azure.py](../build/workflow/exceptions_workflow/azure.py).
 
 **Check:** read the invoice behind EX-4542, which has hidden text.
 
@@ -355,7 +321,7 @@ A ticket runs only once. To start over, run `make -C ../.. reset`, which puts No
 
 ## 8. Trace and score
 
-**Traces** explain one run. In the [Foundry portal](https://ai.azure.com), open the project's **Traces** page and select **Connect** to create an Application Insights resource. Then install the exporter:
+**Traces** explain one run. `make build` connected the project to an Application Insights resource, `appi-agent-services`. Install the exporter:
 
 ```powershell
 .venv/bin/pip install "azure-monitor-opentelemetry>=1.8.10,<2"
@@ -429,13 +395,7 @@ The agent never needs to write to `ap-share`, because the approver's own account
 
 ## Clean up
 
-The search service is billed even when idle. This deletes everything created in steps 3 to 5 and can't be undone:
-
-```powershell
-az group delete --name $PLATFORM
-```
-
-Northwind's systems are in their own resource group. [Stage 1](run/1-deploy-azure.md#delete-it) covers those.
+[Stage 1](run/1-deploy-azure.md#delete-it) has the commands. Northwind's systems and the agent's services share a resource group, so they go together. The search service is billed even when idle.
 
 ## Common problems
 

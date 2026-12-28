@@ -22,7 +22,7 @@ The process belongs to Northwind Traders, a fictional distributor. About 15% of 
 
 | Path | Contents |
 |------|----------|
-| [workshop/run/](workshop/run/) | Commands to deploy Northwind, work the process by hand, run the agent and deploy it |
+| [workshop/run/](workshop/run/) | Commands to deploy Northwind and the agent's services, work the process by hand, run the agent and deploy it |
 | [workshop/run/stage2/](workshop/run/stage2/README.md#run-individual-steps) | Run the manual invoice investigation one script at a time |
 | [workshop/](workshop/) | The [agenda](workshop/0-agenda.md) and guides, numbered in reading order |
 | [workshop/northwind-example/](workshop/northwind-example/northwind-invoice-exceptions.md) | The worked example: findings for Northwind. [Prove it](workshop/northwind-example/proposal/prove-it.md) tests the design on past cases |

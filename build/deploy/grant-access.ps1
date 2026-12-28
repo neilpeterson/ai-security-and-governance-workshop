@@ -14,9 +14,9 @@ $grants = @(
   # Save drafts.
   @('Storage Blob Data Contributor', "$resources/$PLATFORM/providers/Microsoft.Storage/storageAccounts/$STATE_STORAGE/blobServices/default/containers/agent-state"),
   # Search the contracts, but not change the index.
-  @('Search Index Data Reader', "$resources/$PLATFORM/providers/Microsoft.Search/searchServices/$SEARCH/indexes/contracts"),
+  @('Search Index Data Reader', "$resources/$ESTATE/providers/Microsoft.Search/searchServices/$SEARCH/indexes/contracts"),
   # Foundry User, by ID: call the model and the invoice reader.
-  @('53ca6127-db72-4b80-b1b0-d745d6d5456d', "$resources/$PLATFORM/providers/Microsoft.CognitiveServices/accounts/$FOUNDRY")
+  @('53ca6127-db72-4b80-b1b0-d745d6d5456d', "$resources/$ESTATE/providers/Microsoft.CognitiveServices/accounts/$FOUNDRY")
 )
 foreach ($grant in $grants) {
   az role assignment create --role $grant[0] --scope $grant[1] `

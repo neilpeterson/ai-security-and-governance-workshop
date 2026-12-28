@@ -6,8 +6,8 @@ Tasks for every module, in order. The [agenda](workshop/0-agenda.md) shows how t
 
 Stand up the platform you build on and a lab tenant you fully own.
 
-- [x] Create the resource group `rg-ai-mock-source-msft-lab` for Northwind's systems. `deploy.sh` does this.
-- [ ] Create the resource group `rg-agent-platform` for Foundry, AI Search, APIM and monitoring.
+- [x] Create the resource group `rg-ai-mock-source-msft-lab` for Northwind's systems, Foundry and AI Search. `deploy.sh` does this.
+- [ ] Create the resource group `rg-agent-platform` for the hosted agent, APIM and monitoring.
 - [ ] Add a budget alert to each resource group.
 - [ ] Create a Foundry project in East US 2 or Sweden Central. Deploy a GPT-4o-class judge model, an OpenAI model, a non-OpenAI model and an embeddings model.
 - [ ] Create a Log Analytics workspace and Application Insights.
