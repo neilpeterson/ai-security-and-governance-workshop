@@ -77,6 +77,8 @@ var containerAppsDelegation = {
   properties: { serviceName: 'Microsoft.App/environments' }
 }
 
+// The organization's policy refuses a network if any subnet has Azure's default route to the internet.
+// The hosts don't need it: Container Apps and Foundry manage their own, and AKS uses its load balancer.
 resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
   name: 'vnet-agent'
   location: location
@@ -94,10 +96,21 @@ resource network 'Microsoft.Network/virtualNetworks@2024-05-01' = {
       }
       {
         name: 'container-apps'
-        properties: { addressPrefix: hostSubnets['container-apps'], delegations: [containerAppsDelegation] }
+        properties: {
+          addressPrefix: hostSubnets['container-apps']
+          defaultOutboundAccess: false
+          delegations: [containerAppsDelegation]
+        }
       }
-      { name: 'foundry', properties: { addressPrefix: hostSubnets.foundry, delegations: [containerAppsDelegation] } }
-      { name: 'aks', properties: { addressPrefix: hostSubnets.aks } }
+      {
+        name: 'foundry'
+        properties: {
+          addressPrefix: hostSubnets.foundry
+          defaultOutboundAccess: false
+          delegations: [containerAppsDelegation]
+        }
+      }
+      { name: 'aks', properties: { addressPrefix: hostSubnets.aks, defaultOutboundAccess: false } }
     ]
   }
 
