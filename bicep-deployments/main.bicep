@@ -100,6 +100,8 @@ resource api 'Microsoft.Web/sites@2024-04-01' = {
   properties: {
     serverFarmId: plan.id
     httpsOnly: true
+    // Said outright, because a private endpoint (run guide 4) would otherwise close the public address.
+    publicNetworkAccess: 'Enabled'
     siteConfig: {
       linuxFxVersion: 'PYTHON|3.12'
       appCommandLine: 'uvicorn app.main:app --host 0.0.0.0 --port 8000'

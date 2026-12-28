@@ -1,0 +1,2 @@
+-r requirements.txt
+azure-ai-agentserver-invocations~=1.4  # The endpoint that Foundry calls. Container Apps doesn't use it.

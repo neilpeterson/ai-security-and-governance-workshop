@@ -1,2 +1,2 @@
--r requirements.txt
+-r requirements-host.txt
 fastapi~=0.115  # The tests run against the real ticket API in mock-ticketing-src.

@@ -6,7 +6,7 @@ The example is Northwind's [exception workflow](../build/workflow/README.md), wh
 
 > **Only want to run it?** [Run the agent locally](run/3-run-the-agent-locally.md) has the same setup as a short list of commands. This guide explains each part and adds a check for it.
 
-> **What has been tested.** The tests in step 1 pass. The Python checks have been run against test data, except the Content Understanding setup in step 5. The Azure commands were checked against Microsoft's documentation and the installed tools in December 2026, but nobody has run them against a subscription yet. Hosting (step 9) is a design, not a script.
+> **What has been tested.** The tests in step 1 pass. The Python checks have been run against test data, except the Content Understanding setup in step 5. The Azure commands were checked against Microsoft's documentation and the installed tools in December 2026, but nobody has run them against a subscription yet. The same goes for hosting (step 9).
 
 Commands are for PowerShell 7 on macOS or Linux. Run them from the folder each step names, and keep one terminal open throughout, because later steps use variables set earlier.
 
@@ -388,32 +388,32 @@ Tune on the development cases only, and rerun the set after any change to the mo
 
 ## 9. Host it
 
-The workflow so far runs when you type a command. Hosting adds four things, and none of them is built yet.
+The workflow so far runs on your computer. [Deploy the agent to Azure](run/4-deploy-the-agent.md) has the commands to host it, on Container Apps, in Foundry, or in Foundry on your own AKS cluster. These are the decisions behind it.
 
-**Where it runs.** A Foundry hosted agent fits. It runs your own code, gives each agent its own Entra identity, and that identity is what you govern in part 3. The service is generally available. The Python package that connects Agent Framework to it, `agent-framework-foundry-hosting`, is still a prerelease. Use its Invocations protocol, because a ticket number is not a chat message.
+**Where it runs.** All three hosts run the same container. Container Apps is the simplest. A Foundry hosted agent gets its own Entra agent identity, which is what you govern in part 3. Foundry on AKS suits rules that keep workloads in your own cluster, and is in preview. Foundry calls the agent through its Invocations protocol, because a ticket number is not a chat message.
 
-| Today | When hosted |
-|-------|-------------|
-| You type `run` | A new ticket starts it, or a schedule that picks up open tickets |
-| Drafts and checkpoints sit in `state/` | The host stores checkpoints. Run records need a database or storage account, because an idle session is deleted after 30 days |
-| `az login` says who approved | A separate approval service with its own sign-in, such as a Teams card, sends the decision |
-| Your own account reaches everything | The agent's identity, with only the access below |
-| Your IP address is allowed in | Northwind's SQL, files and ticket API must admit the agent, through a virtual network or a fixed outbound address |
+| On your computer | When hosted |
+|------------------|-------------|
+| You type `run` | You still start each ticket, by calling the agent or starting the job. Starting on a new ticket isn't built yet |
+| Drafts and checkpoints sit in `state/` | They sit in a storage container that the agent and the approver share |
+| Your own account reaches everything | The agent's identity has only the access below |
+| Your IP address is allowed in | A private network reaches Northwind's SQL, files and ticket API |
 
-**The network needs a decision early.** Foundry can put a hosted agent in your virtual network only if you set that up [when you create the Foundry resource](https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/). The one from step 3 has no network, so hosting this way means creating a new one.
+**The network needs a decision early.** Foundry can put a hosted agent in your virtual network only if you set that up [when you create the Foundry resource](https://devblogs.microsoft.com/foundry/hosted-agents-private-network-setup/). So the host gets a Foundry resource of its own, and the models stay in the one from step 3.
 
-**The approver's name needs care.** Foundry doesn't pass the caller's token to your code. If the workflow accepted a name in the request, anyone able to call it could approve as the manager. Let only the approval service send decisions, and have it take the name from its own sign-in.
+**The approver's name needs care.** Foundry doesn't pass the caller's token to your code. If the workflow accepted a name in the request, anyone able to call it could approve as the manager. So the hosted agent only drafts. You approve from the command line, and the last step runs there, as you. A Teams card with its own sign-in could replace that later.
 
-**What the identity gets:**
+**What the agent's identity gets:**
 
 | System | Access | Not |
 |--------|--------|-----|
-| Foundry | The project's model, which it has by default. Foundry User on the resource for Content Understanding | Permission to change deployments |
+| Foundry | Foundry User on the resource with the models and Content Understanding | Permission to change deployments |
 | Search | Search Index Data Reader on the `contracts` index | The two roles you used to build it |
 | SQL | `SELECT` on the `agent` schema | `dbo`, which holds bank accounts |
-| `ap-share` | Read, plus write for the tracker | `ap-confidential` |
+| `ap-share` | Read | Write, or anything in `ap-confidential` |
+| Drafts | Read and write | |
 
-The last row hides a problem: the tracker shares `ap-share` with the contracts, so an identity that can add a row can also change a contract. Move the tracker to its own share before you host this.
+The agent never needs to write to `ap-share`, because the approver's own account adds the tracker row. That matters: the tracker shares `ap-share` with the contracts, so an identity that can add a row can also change a contract. The ticket API is the gap. It has no sign-in, so only the code stops the agent resolving a ticket (module 3.3).
 
 **Release in stages.** First run in shadow mode, where the workflow drafts and clerks still decide, and compare the two. Turn on approvals when the scores meet the agreed thresholds. [Prove it, earn autonomy, run and retire](review/prove-run-retire.md) covers what comes after.
 

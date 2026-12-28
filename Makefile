@@ -45,7 +45,7 @@ check-python:
 	@"$(PYTHON)" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null || \
 		{ echo "Python 3.11 or later is needed. Install it, or add PYTHON=/path/to/python"; exit 1; }
 
-$(WORKFLOW_ENV)/.installed: build/workflow/requirements-dev.txt build/workflow/requirements.txt
+$(WORKFLOW_ENV)/.installed: build/workflow/requirements-dev.txt build/workflow/requirements-host.txt build/workflow/requirements.txt
 	@test -x $(@D)/bin/python && $(@D)/bin/python -c 'import sys; sys.exit(sys.version_info < (3, 11))' || \
 		{ $(MAKE) -s check-python && "$(PYTHON)" -m venv --clear $(@D); }
 	@echo "Checking packages in $(@D)"

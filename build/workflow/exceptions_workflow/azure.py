@@ -113,6 +113,9 @@ class ContentUnderstandingReader:
         result = await asyncio.to_thread(analyze)
         return to_invoice_fields(result.as_dict()["contents"][0].get("fields") or {})
 
+    def check(self) -> None:
+        self._client.get_analyzer(self._analyzer)
+
     def create_analyzer(self) -> None:
         self._client.begin_create_analyzer(self._analyzer, INVOICE_ANALYZER, allow_replace=True).result()
 
