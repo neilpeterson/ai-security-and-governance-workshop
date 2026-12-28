@@ -48,6 +48,8 @@ It finds your public IP address, creates the `rg-ai-mock-source-msft-lab` resour
 
 To use another group or region, run `make build RG=<name> LOCATION=<region>`. Then use the same values with `make reset`, and the same group name wherever these guides set `$RG`.
 
+If your subscription has no B1 quota, use a region that admits both new Basic SQL databases and your chosen Linux App Service plan. For example, `make build RG=<name> LOCATION=westus3 APP_SERVICE_SKU=P0v3` uses a more expensive Premium plan. If an earlier attempt left a plan and identity in the same group but in another region, add `REGIONAL_NAME_SUFFIX=-westus3` to avoid a name collision. Reuse the same settings on later builds and resets; changing regions does not delete the old resources.
+
 ## 4. Check it
 
 ```powershell

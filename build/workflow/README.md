@@ -1,6 +1,6 @@
 # Invoice exception workflow
 
-Takes a Northwind exception from ticket to recorded outcome. It is Option D from [guide 4](../../docs/4-choose-an-agent-architecture.md): one [Agent Framework](https://learn.microsoft.com/agent-framework/workflows/) workflow in a fixed order, with one agent inside it and a person approving before anything is written.
+Takes a Northwind exception from ticket to recorded outcome. It is Option D from [guide 4](../../workshop/4-choose-an-agent-architecture.md): one [Agent Framework](https://learn.microsoft.com/agent-framework/workflows/) workflow in a fixed order, with one agent inside it and a person approving before anything is written.
 
 ```mermaid
 flowchart TD
@@ -19,7 +19,7 @@ Any step that can't go on safely stops the run and leaves a comment asking a per
 
 ## Run it
 
-It runs on your computer and uses Azure for everything else. [Run the agent locally](../../docs/run/3-run-the-agent-locally.md) has the commands in order. [Guide 5](../../docs/5-create-an-agent.md) creates each service and shows where every value comes from. At the root of the repo, `make build` deploys Northwind's systems and installs this workflow. It needs Python 3.11 or later and the [ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server).
+It runs on your computer and uses Azure for everything else. [Run the agent locally](../../workshop/run/3-run-the-agent-locally.md) has the commands in order. [Guide 5](../../workshop/5-create-an-agent.md) creates each service and shows where every value comes from. At the root of the repo, `make build` deploys Northwind's systems and installs this workflow. It needs Python 3.11 or later and the [ODBC Driver 18 for SQL Server](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server).
 
 | Part | Variables |
 |------|-----------|
@@ -49,7 +49,7 @@ Run `create-index` and `create-analyzer` once each. Then, in this folder:
 
 ## Score it against the golden set
 
-`python -m golden_set run` puts past cases through the workflow, up to the approval, and scores the invoice reader, the investigator and the resolver separately. It uses the same Azure services, and it can't write to Northwind's systems. `--with rules` gives the baseline with no model and no Azure. [Prove the Northwind design](../../northwind-example/proposal/prove-it.md) explains the cases, the thresholds and the order to run things in.
+`python -m golden_set run` puts past cases through the workflow, up to the approval, and scores the invoice reader, the investigator and the resolver separately. It uses the same Azure services, and it can't write to Northwind's systems. `--with rules` gives the baseline with no model and no Azure. [Prove the Northwind design](../../workshop/northwind-example/proposal/prove-it.md) explains the cases, the thresholds and the order to run things in.
 
 ## Where each control lives
 
@@ -75,7 +75,7 @@ Drafts and checkpoints are kept in `state/`, one folder per ticket, because the 
 
 - **Email delivery.** Northwind's mock systems have no mail server, so approved emails are saved in `state/outbox/`.
 - **Approval in Teams.** Approvals are command line only. `pending` marks drafts older than 24 hours as overdue, but nobody is notified.
-- **Starting on a new ticket.** You start each run. [Guide 4](../../docs/run/4-deploy-the-agent.md) hosts the agent on Azure, but nothing there watches the queue.
+- **Starting on a new ticket.** You start each run. [Guide 4](../../workshop/run/4-deploy-the-agent.md) hosts the agent on Azure, but nothing there watches the queue.
 
 ## Test
 

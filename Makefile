@@ -25,7 +25,7 @@ help:
 	@echo "make test    Run every test; needs no Azure"
 
 build: $(WORKFLOW_ENV)/.installed deploy
-	@echo "Next: docs/run/2-work-it-by-hand.md or docs/run/3-run-the-agent-locally.md"
+	@echo "Next: workshop/run/2-work-it-by-hand.md or workshop/run/3-run-the-agent-locally.md"
 
 # Safe to repeat: SQL rows that are already loaded are left alone.
 deploy:

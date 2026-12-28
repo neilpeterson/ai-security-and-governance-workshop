@@ -4,7 +4,7 @@
 
 **Problem.** Four clerks spend about 75 hours a month on 180 invoice exceptions, at a median of 25 minutes each. A third of that time goes on finding the current contract. Two of the four leave in March.
 
-**Design.** A workflow that runs in a fixed order, with one agent inside it. Code looks up the records, calculates the variance and picks the approver. A model reads the invoice, finds the contract terms and drafts the outcome. A person approves before anything is written. See the [findings](../northwind-invoice-exceptions.md) and the [workflow](../../build/workflow/README.md).
+**Design.** A workflow that runs in a fixed order, with one agent inside it. Code looks up the records, calculates the variance and picks the approver. A model reads the invoice, finds the contract terms and drafts the outcome. A person approves before anything is written. See the [findings](../northwind-invoice-exceptions.md) and the [workflow](../../../build/workflow/README.md).
 
 **What stays human.** Every approval, by someone other than the drafter. The AP manager decides variances over USD 10,000 and confidential vendors, and handles bank-detail changes by calling the supplier back.
 

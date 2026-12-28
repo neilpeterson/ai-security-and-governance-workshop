@@ -33,6 +33,7 @@ echo "1/3 Azure resources"
 az deployment group create --resource-group "$RG" --name northwind-estate --output none \
   --template-file "$ROOT/bicep-deployments/main.bicep" \
   --parameters clientIp="$IP" location="$LOCATION" \
+    appServiceSku="${APP_SERVICE_SKU:-B1}" regionalNameSuffix="${REGIONAL_NAME_SUFFIX:-}" \
     adminObjectId="$(claim oid)" adminName="$(claim upn)"
 
 echo "2/3 Data"

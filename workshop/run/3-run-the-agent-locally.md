@@ -160,7 +160,7 @@ The ticket should be `resolved`, recommended by `exceptions-workflow` and approv
 | EX-4524 | Bank-detail change | `manager_only`. No model runs |
 | EX-4447 | Confidential vendor | Your approval is refused, because it needs the AP manager |
 
-To run more, use `run --next 5` for the oldest open tickets and `pending` for the drafts that are waiting. To score the agent on 57 past cases, see [Prove the Northwind design](../../northwind-example/proposal/prove-it.md).
+To run more, use `run --next 5` for the oldest open tickets and `pending` for the drafts that are waiting. To score the agent on 57 past cases, see [Prove the Northwind design](../northwind-example/proposal/prove-it.md).
 
 ## Start again or clean up
 
